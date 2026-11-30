@@ -1,6 +1,8 @@
 # Produto — contexto, jogos e conteúdo
 
 > **[CONFIRMAR]** = premissa razoável, ainda não validada com o cliente. **[PREENCHER]** = depende de informação do time/cliente.
+>
+> **Versão atual: protótipo v2.** O cliente aprovou a v1 e pediu o foco no **Passeio pelas trilhas reais** (histórias em `docs/historias.md`, plano e estado em `docs/roadmap.md`). As seções 6, 8 e 11 já refletem a v2.
 
 ## 1. Contexto da Unect Jr.
 - A Unect Jr. é uma empresa júnior universitária que desenvolve soluções de software para clientes reais.
@@ -13,6 +15,9 @@
 - O cliente quer **vários jogos de adivinhação de aves**, para (a) **crianças** e famílias no lodge e (b) **eventos** que ele frequenta.
 - Ideias do cliente: **silhueta + som** para adivinhar o nome, e um jogo **estilo Pokémon** em que um bonequinho anda pelo lodge e encontra aves para adivinhar. Aberto a outras ideias.
 - [PREENCHER] logo e cores do lodge, se existirem.
+- **Atualização (v2):** o cliente já usa no lodge um quiz próprio ("Quem Quer Ser um Passarinheiro?", com o seu Peter, o Araçarinho e duas crianças, narração e música). A identidade visual do produto final deve partir desse jogo, mas **só com arquivos enviados pelo cliente** (nunca baixados do site). Até chegarem, o protótipo mantém a direção de arte própria.
+- O lodge tem **três sites de observação**: **Ninho das Aves**, **Recanto das Aves** e **Refúgio das Aves**, cada um com trilhas e pontos de observação (plataformas, comedouros, bebedouros de beija-flor, hides). Os mapas reais virão de um topógrafo.
+- Dois públicos: **crianças hospedadas** (sobretudo em dias de chuva) e **grupos de observadores adultos** (o jogo entra na recapitulação do dia).
 
 ## 3. Objetivo e valor
 Transformar o aprendizado sobre aves em brincadeira, de modo que o jogo: (1) prenda crianças e famílias, (2) ensine a reconhecer aves pela forma e pelo canto, (3) seja um atrativo no estande dos eventos, (4) divulgue o lodge e incentive a visita. [CONFIRMAR] metas e métricas com o cliente.
@@ -32,13 +37,22 @@ Riscos: (1) **assets** (silhuetas, fotos, sons) e suas licenças; (2) arte do ma
 - Sessões curtas (2 a 5 min), com vontade de repetir. Uso em evento: aparelho compartilhado, então nada exige login ou digitação.
 
 ## 6. Jogos no escopo do protótipo
-**Home (hub):** tela inicial "Toque para começar" (libera áudio) → menu com os jogos, progresso do Álbum e controle de som.
+**Entrada (v2):** "Toque para começar" (libera áudio) → **Escolha o site** (Ninho, Recanto, Refúgio; só o **Refúgio** é jogável no protótipo, os outros mostram "Em breve") → **Seu perfil** (apelido opcional + "Criança" ou "Observador adulto"; criança começa no Fácil, adulto no Médio) → **Menu do site**: Passeio em destaque; Álbum, Ranking, Treinos (Silhueta e Canto) e Créditos. Perfil só no aparelho, sem backend.
 
-**Jogo 1 — Silhueta:** uma **rodada = 5 perguntas**. Mostra a silhueta da ave; o jogador escolhe o nome entre as opções. Acerto: a silhueta "ganha cor" (revela a foto), mostra nome e uma curiosidade, e toca o canto. Erro: mostra a ave certa e a curiosidade, sem punição.
+**Passeio nas trilhas (v2, jogo principal):** substitui o Jogo 3 abaixo. O mascote anda **só pelas trilhas** do mapa do site (D-pad, teclado ou tocar no destino). Os encontros acontecem **nos pontos de observação**, não mais no mato:
+- Ao chegar num ponto: o mascote faz a pose do ponto (sobe na plataforma, senta no comedouro/bebedouro/hide, olha a água no deck) e aparece o nome do ponto.
+- Pode surgir uma ave (chance maior em comedouro e bebedouro; garantia após 2 pontos sem ave): balão **"!"** sobre o mascote. O jogador escolhe **Binóculo** (animação de observar e abre a identificação) ou **Deixar voar**.
+- **Identificação:** silhueta + canto como dica + opções; **até 3 tentativas** em qualquer nível. Acerto: pontos pela raridade, foto revelada, registro no Álbum. Três erros: "A ave voou!", mostra quem era, sem punição.
+- Depois da resposta: **card de curiosidade** e "Continuar passeio".
+- Aves do ponto: as que têm algum `habitat` em comum com o ponto (§8), sorteadas com peso pela raridade. Pontos: comum 10, incomum 15, rara 25, mais o bônus de sequência.
+- "Encerrar passeio" → resumo (aves, pontos, conquistas) → **Ranking de demonstração** (apelidos fictícios + o jogador, só local).
+- Sem timer. Conquistas simples (primeira ave, primeira rara, 3 pontos visitados etc.).
+
+**Jogo 1 — Silhueta** *(v2: vira "Treino")*: uma **rodada = 5 perguntas**. Mostra a silhueta da ave; o jogador escolhe o nome entre as opções. Acerto: a silhueta "ganha cor" (revela a foto), mostra nome e uma curiosidade, e toca o canto. Erro: mostra a ave certa e a curiosidade, sem punição.
 
 **Jogo 2 — Canto:** mesma estrutura, mas toca o canto (botão grande de ouvir de novo, com animação de som) e as opções mostram **foto + nome** (ou só o nome nos níveis difíceis).
 
-**Jogo 3 — Passeio (estilo Pokémon):** mapa 2D visto de cima do lodge e arredores. O personagem anda pelo mapa (teclado, setas na tela ou arrasto). Ao pisar em áreas de **mato/arbusto/comedouro**, há chance de **uma ave aparecer**. Na tela de encontro: silhueta (e botão de ouvir o canto como dica) + opções. Acerto → a ave é **registrada no Álbum** (confete). Erro → "A ave voou!": ela some e pode aparecer de novo depois. A ave sorteada depende do **habitat** da área e da **raridade**. O mapa é uma versão **estilizada** inspirada nas fotos do lodge (casa de telhado de telha, lago com deck, jardim de hortênsias, mata com araucárias, campo e estrada de terra); o desenho completo está em `docs/frontend.md` (seção 5). [CONFIRMAR] posição real de comedouros e pontos de observação.
+**Jogo 3 — Passeio (estilo Pokémon)** *(v1, substituído pelo Passeio nas trilhas acima)*: mapa 2D visto de cima do lodge e arredores. O personagem anda pelo mapa (teclado, setas na tela ou arrasto). Ao pisar em áreas de **mato/arbusto/comedouro**, há chance de **uma ave aparecer**. Na tela de encontro: silhueta (e botão de ouvir o canto como dica) + opções. Acerto → a ave é **registrada no Álbum** (confete). Erro → "A ave voou!": ela some e pode aparecer de novo depois. A ave sorteada depende do **habitat** da área e da **raridade**. O mapa é uma versão **estilizada** inspirada nas fotos do lodge (casa de telhado de telha, lago com deck, jardim de hortênsias, mata com araucárias, campo e estrada de terra); o desenho completo está em `docs/frontend.md` (seção 5). [CONFIRMAR] posição real de comedouros e pontos de observação.
 
 **Jogo 4 — Álbum de aves:** grade com todas as aves; as não descobertas aparecem como silhueta com "?". Cartão da ave descoberta: foto, nome popular, nome científico, curiosidade, habitat, botão de ouvir o canto, raridade. Mostra progresso (ex.: 7/12) e títulos por faixa (ex.: Aprendiz, Observador, Guia, Mestre das aves).
 
@@ -62,6 +76,7 @@ Riscos: (1) **assets** (silhuetas, fotos, sons) e suas licenças; (2) arte do ma
 - `Ave`: id, slug, nomePopular, nomeCientifico, familia, habitats (`'jardim' | 'mata' | 'agua' | 'campo' | 'comedouro'`), raridade (`'comum' | 'incomum' | 'rara'`), semelhantes (ids), curiosidade, midia { silhueta, foto, canto, creditos[] }.
 - `Progresso`: descobertas (id da ave → data), pontuacao, melhorSequencia, dificuldade, somLigado.
 - `Rodada`: jogo (`'silhueta' | 'canto'`), perguntas[{ aveId, opcoes[], respostaId }].
+- **v2 (novos tipos):** `Publico` (`'crianca' | 'adulto'`); `Perfil`: apelido (opcional), publico; `TipoPonto` (`'plataforma' | 'comedouro' | 'bebedouro' | 'hide' | 'deck'`); `PontoObservacao`: id, codigo (dígito na matriz do mapa), tipo, nome, habitats; `Site`: id, nome, jogavel, pontos. Dados em `src/data/sites.ts`; pontos do Refúgio na tabela do `docs/frontend.md` §5. Mídias continuam em `public/aves/{imagens,cantos,silhuetas}/<slug>.*` (ver `src/data/aves.ts`).
 Sem `enum`: use union types.
 Credenciais de mídia (autor, licença, fonte) ficam em `midia.creditos` e aparecem na página **Créditos**.
 
@@ -89,9 +104,9 @@ Habitats possíveis: `'jardim' | 'mata' | 'agua' | 'campo' | 'comedouro'`.
 - **Sons:** o Xeno-canto publica cada gravação sob uma licença Creative Commons escolhida pelo gravador; é preciso exibir o gravador, a licença e o número XC. Como o cliente é um negócio e o áudio será **cortado**, evite **NC** (não comercial) e **ND** (sem derivadas). Prefira **CC BY, CC BY-SA ou domínio público/CC0** e confira a licença **de cada arquivo**. Para a versão final, o ideal é o cliente **gravar as aves do próprio lodge** (ou obter autorização direta dos gravadores).
 - **Silhuetas:** (a) PhyloPic, biblioteca de silhuetas livres (cada imagem tem sua licença; filtrar "livre para uso comercial"); (b) recorte de foto com licença adequada, com fundo transparente, exibido como silhueta por CSS (`brightness(0)`). Devem ser **distintas** entre as espécies.
 - **Fotos das aves:** do próprio lodge/guia ou de fontes com licença que permita o uso (ex.: Wikimedia Commons, conferindo cada imagem). **Fotos do lodge:** fornecidas pelo cliente, em `public/lodge/`.
-- **Arquivos:** áudio `.mp3` de 6 a 12 s, mono, normalizado, ≤ 150 KB; imagens `.webp`; tudo em `public/aves/<slug>/` (`silhueta.png|svg`, `foto.webp`, `canto.mp3`) e `public/lodge/`. Sem chamadas a serviços externos em tempo de execução.
+- **Arquivos:** áudio `.mp3` de 6 a 12 s, mono, normalizado, ≤ 150 KB; imagens `.webp`; organizados em `public/aves/imagens/<slug>.jpg`, `public/aves/cantos/<slug>.mp3|wav` e `public/aves/silhuetas/<slug>.png`, mais `public/lodge/`. Arquivos de identidade do cliente (se chegarem): `public/marca/`. Sem chamadas a serviços externos em tempo de execução.
 - **Créditos:** cada mídia registra `{ tipo, autor, licenca, fonte }` em `midia.creditos` (para sons: autor, licença e número/URL do XC), exibidos na página **Créditos**. Antes de apresentar ao cliente, **todos** os arquivos usados precisam estar creditados.
 - Se faltar algum arquivo, use o placeholder e liste a pendência; nunca baixe nem gere mídia por conta própria.
 
-## 11. Fora de escopo
-Autenticação, backend/API, cadastro de usuários, ranking online, coleta de dados pessoais ou de menores, pagamentos, geolocalização, reconhecimento de aves por câmera/microfone, testes automatizados.
+## 11. Fora de escopo (protótipo)
+Autenticação, backend/API, cadastro de usuários com conta, **ranking online** (no protótipo é local e fictício), coleta de dados pessoais ou de menores (o apelido fica só no aparelho), pagamentos, **geolocalização real** (HU 04), **mapas reais** dos três sites (HU 03, aguardam o topógrafo), versão **aplicativo/3D** (HU 14), reconhecimento de aves por câmera/microfone, testes automatizados.

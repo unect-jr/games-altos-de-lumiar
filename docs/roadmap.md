@@ -1,0 +1,122 @@
+# Roadmap — Protótipo v2 (Passeio nas trilhas)
+
+> **Leia este arquivo no começo de toda sessão** (depois do `CLAUDE.md`). Ele diz onde paramos e o que vem agora.
+> Ao terminar uma fase: marque os checkboxes, preencha o **Registro** no fim do arquivo, faça o commit e sugira `/clear`.
+
+## 1. Contexto em 30 segundos
+- O **protótipo v1** (Silhueta, Canto, Passeio em tiles, Álbum e Créditos) foi apresentado e o cliente gostou.
+- A equipe de Produtos levantou as histórias do produto final em `docs/historias.md` (HU 01 a HU 14).
+- O cliente quer, acima de tudo, o **modo Passeio**: um mascote anda pelas **trilhas reais** de um site do lodge, para nos **pontos de observação**, avista aves com o **binóculo**, identifica cada ave pela silhueta e pelo canto e a registra no álbum.
+- **Isto continua sendo um PROTÓTIPO.** O objetivo é mostrar ao cliente, de forma jogável e bonita, como o produto final vai funcionar. Não é para fazer tudo: o que depende de material do cliente, de backend ou de decisão de plataforma fica **simulado** ou **de fora**.
+- Prazo de referência: **reunião com o cliente até 04/12/2026**.
+- Decisão: **reaproveitar este repositório** (stack, áudio, quiz, álbum, dados, engine de tiles). Nada de recomeçar do zero. A v1 está marcada com a tag `prototipo-v1`.
+
+## 2. Escopo do protótipo por história
+
+| HU | No protótipo | Como |
+|---|---|---|
+| 01 Seleção do site | ✅ Entra | Os 3 sites aparecem. Só o **Refúgio das Aves** é jogável (mapa demonstrativo); Ninho e Recanto mostram "Em breve". |
+| 02 Perfil e público | ✅ Entra | Apelido (opcional) + "Criança" ou "Observador adulto". Fica só no aparelho (`localStorage`). O público define a dificuldade inicial. |
+| 03 Mapa real | 🟡 Simulado | Mapa **demonstrativo** com trilhas, plataforma, comedouro, bebedouro, hide, deck do lago, rio, ponte e pedra. Nomes provisórios. O mapa real depende do topógrafo. |
+| 04 Localização real | ❌ Fora | Só o modo "caminhada virtual". Citar na apresentação como evolução. |
+| 05 Mascote animado | ✅ Entra | Mascote desenhado por código com ciclo de caminhada; anda **só pelas trilhas**; toque num ponto do mapa para ir até ele (além do D-pad e do teclado). |
+| 06 Interação com pontos | ✅ Simplificado | Uma pose por tipo de ponto (sobe na plataforma, senta no comedouro/hide, olha a água no deck) + nome do ponto ao chegar. |
+| 07 Sinal e binóculo | ✅ Entra | Balão "!" sobre o mascote, botão **Binóculo**, animação de observar, revelação da ave; botão "Deixar voar" para ignorar. |
+| 08 Identificação | ✅ Entra | Reaproveita o `EncounterSheet`: silhueta + canto como dica + opções; **até 3 tentativas**; ao acertar, pontos e foto. |
+| 09 Curiosidade | ✅ Entra | Card com a `curiosidade` que já existe. Hábito alimentar: **pendente** (o cliente envia). |
+| 10 Álbum, conquistas, ranking | 🟡 Parcial | Álbum filtrado pelo site + conquistas simples. **Ranking local** com jogadores fictícios (sem backend). |
+| 11 Aves por ponto | 🟡 Simulado | Aves de cada ponto saem dos `habitats` das 12 aves atuais. A lista real do cliente substitui depois. |
+| 12 Raridade | ✅ Entra | A raridade já existe; agora ela também vale mais pontos (rara > incomum > comum). |
+| 13 Dificuldade e modo adulto | ✅ Entra | Fácil/Médio/Difícil já existem. Adulto começa no Médio. Sem timer (o passeio termina quando o jogador quiser). |
+| 14 Web e aplicativo | ❌ Fora | Decisão da reunião. O protótipo é a versão web. |
+
+Os jogos **Silhueta** e **Canto** da v1 continuam no app como "Treinos", num lugar secundário do menu.
+
+## 3. Fluxo de telas (v2)
+`Toque para começar` → **Escolha o site** → **Seu perfil** (apelido + público) → **Menu do site** → Passeio · Álbum · Ranking · Treinos · Créditos.
+Passeio: andar pelas trilhas → chegar ao ponto → "!" → Binóculo → identificação → curiosidade → voltar ao passeio. "Encerrar passeio" → resumo → ranking.
+
+## 4. Fases (uma por sessão, um commit por fase)
+
+Ordem de prioridade: as fases 3 a 5 são o coração da demo. Se faltar tempo, as fases 6 e 7 podem ser enxutas.
+
+### Fase 0 — Documentação ✅
+- [x] Formatar `docs/historias.md`.
+- [x] Criar este roadmap.
+- [x] Atualizar `CLAUDE.md`, `docs/produto.md` e `docs/frontend.md` para a v2.
+
+### Fase 1 — Dados e estado
+Ler: `docs/produto.md` §6 e §8.
+- [ ] `data/types.ts`: `Publico` (`'crianca' | 'adulto'`), `Perfil`, `TipoPonto` (`'plataforma' | 'comedouro' | 'bebedouro' | 'hide' | 'deck'`), `PontoObservacao` (id, código no mapa, tipo, nome, habitats), `Site` (id, nome, jogável, pontos).
+- [ ] `data/sites.ts`: os 3 sites; só o Refúgio é jogável, com os 7 pontos da tabela do `docs/frontend.md` §5.
+- [ ] Função pura `avesDoPonto(ponto)` (aves cujos `habitats` cruzam os do ponto) e sorteio ponderado pela raridade (reaproveitar `PESO_RARIDADE` de `game/encontros.ts`).
+- [ ] Pontos por raridade em `quiz/pontuacao.ts` (comum 10, incomum 15, rara 25; mantém o bônus de sequência).
+- [ ] Store: perfil, site atual e "partida" (aves vistas e pontos do passeio atual). Persistência opcional com try/catch.
+- [ ] `npm run build`.
+
+### Fase 2 — Entrada: site, perfil e menu
+Ler: `docs/frontend.md` §2, §3 e §4.
+- [ ] Rotas novas: `/sites`, `/perfil`, `/menu`, `/ranking`. `Inicio` continua com "Toque para começar" e leva a `/sites`.
+- [ ] Tela **Escolha o site**: 3 cartões grandes (foto do lodge quando houver); "Em breve" nos não jogáveis.
+- [ ] Tela **Seu perfil**: apelido opcional (teclado na tela do aparelho; sem validação chata), dois cartões grandes "Criança" e "Observador adulto".
+- [ ] **Menu do site**: Passeio em destaque; Álbum, Ranking, Treinos (Silhueta/Canto) e Créditos menores. Mostrar apelido e site, com opção de trocar.
+- [ ] `npm run build`.
+
+### Fase 3 — Mapa do site (trilhas e pontos)
+Ler: `docs/frontend.md` §5.
+- [ ] Trocar a matriz de `game/map.ts` pela nova (24 × 16) com a legenda nova; só trilha, ponte, início e pontos são andáveis.
+- [ ] Desenhar em `game/tiles.ts`: rio, ponte, pedra, e um ícone/desenho por tipo de ponto (plataforma de madeira, comedouro, bebedouro vermelho, hide de madeira, deck).
+- [ ] Encontros **deixam de ser por tile de mato**: só acontecem nos pontos (fase 5).
+- [ ] Toque/clique num ponto ou trilha → o mascote caminha até lá pelo menor caminho (BFS em módulo puro `game/caminho.ts`). D-pad e teclado continuam.
+- [ ] Ao chegar num ponto: plaquinha com o nome do ponto.
+- [ ] `npm run build`.
+
+### Fase 4 — Mascote animado
+Ler: `docs/frontend.md` §5 (Mascote).
+- [ ] Trocar o explorador em `game/sprites.ts` por um **mascote animado** (desenhado por código): 4 direções, ciclo de caminhada de 4 quadros, respiração parado.
+- [ ] Poses por ponto: subir (plataforma), sentar (comedouro/hide/bebedouro), agachar olhando a água (deck); pose com binóculo.
+- [ ] Transições suaves entre andar e parar.
+- [ ] `npm run build`.
+
+### Fase 5 — Avistamento, binóculo e identificação
+Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
+- [ ] Ao chegar num ponto: chance de ave (maior no comedouro/bebedouro; garantia após 2 pontos sem ave). Balão "!" sobre o mascote.
+- [ ] Botões grandes: **Binóculo** e **Deixar voar**. Binóculo → pose + vinheta circular de binóculo → abre a identificação.
+- [ ] `EncounterSheet`: até 3 tentativas fixas, canto como dica, foto ao acertar, pontos por raridade. Errar 3 vezes: "A ave voou!" e mostra quem era (gentil).
+- [ ] **Card de curiosidade** depois da resposta, com botão "Continuar passeio".
+- [ ] Registrar no álbum (com o site) e na partida. Não repetir a mesma ave no mesmo ponto em seguida.
+- [ ] `npm run build`.
+
+### Fase 6 — Álbum, conquistas, ranking e fim do passeio
+- [ ] Álbum mostra as aves do site, destacando as identificadas e a raridade.
+- [ ] Conquistas simples (ex.: primeira ave, 3 pontos visitados, primeira rara, todas as aves de água). Toast ao ganhar.
+- [ ] Botão "Encerrar passeio" → resumo (aves vistas, pontos, conquistas).
+- [ ] **Ranking local**: `data/rankingDemo.ts` com 6 a 8 apelidos fictícios + o jogador, ordenado por aves identificadas e pontos. Aviso discreto: "Ranking de demonstração".
+- [ ] `npm run build`.
+
+### Fase 7 — Polimento, demo e deploy
+- [ ] Revisar animações, estados de erro de áudio/imagem, acessibilidade e textos.
+- [ ] `npm run build` + `npm run lint` sem erros; atualizar `docs/frontend.md` §12 se algo mudar.
+- [ ] Roteiro curto da demo (5 min) no fim deste arquivo.
+- [ ] Deploy na Vercel.
+
+### Fase 8 — Identidade do cliente *(só se chegarem os arquivos)*
+- [ ] Aplicar logo, cores, fontes e peças do jogo atual do cliente (botões, placas, tábuas) a partir de `public/marca/`.
+- [ ] Música de fundo e narração do Peter, com volumes separados e respeitando o "Toque para começar".
+
+## 5. Pendências do cliente (bloqueiam o produto final, não o protótipo)
+- [ ] Mapas do topógrafo dos 3 sites (trilhas, coordenadas e nomes corrigidos com o André).
+- [ ] Lista de aves por ponto de observação e raridade de cada uma (HU 11/12).
+- [ ] Fotos, cantos, silhuetas e curiosidades (com hábito alimentar) das aves novas, **com créditos e licença**.
+- [ ] Arquivos da identidade do jogo atual (logo, sprites, botões, fontes, cores), música e narração, **enviados pelo cliente**. Não baixar do site dele.
+- [ ] Mascote: usar um personagem do jogo atual (Peter, Araçarinho, crianças) ou criar um novo?
+- [ ] Créditos das mídias atuais (`midia.creditos` está vazio).
+
+## 6. Dúvidas para o time
+- Qual site deve ser o jogável na demo? (padrão adotado: **Refúgio das Aves**, porque as 12 aves estão na lista dele).
+- Os jogos Silhueta e Canto continuam visíveis como "Treinos" ou somem da demo?
+
+## 7. Registro de sessões
+| Data | Fase | O que foi feito | Commit |
+|---|---|---|---|
+| 30/11/2026 | 0 | Histórias formatadas, roadmap criado, docs atualizados para a v2 | — (sem commit ainda) |
