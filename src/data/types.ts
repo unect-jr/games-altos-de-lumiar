@@ -72,6 +72,8 @@ export type Site = {
   nome: string;
   /** Só um site é jogável no protótipo; os outros mostram "Em breve". */
   jogavel: boolean;
+  /** Foto do lodge em `public/lodge/` (`null` = fundo verde). */
+  foto: string | null;
   pontos: PontoObservacao[];
 };
 

@@ -2,6 +2,8 @@
 // de domínio e um peso padrão. Decorativos: quem usa define o rótulo acessível.
 import {
   ArrowClockwise,
+  Barbell,
+  Binoculars,
   BookOpenText,
   Bird,
   CaretDown,
@@ -9,14 +11,19 @@ import {
   CaretRight,
   CaretUp,
   ChatCircleDots,
+  Lock,
+  MapPin,
   Check,
   MapTrifold,
   Medal,
   MusicNotes,
+  PencilSimple,
+  Smiley,
   Sparkle,
   SpeakerHigh,
   SpeakerSlash,
   Star,
+  Trophy,
   X,
   type IconWeight,
 } from "@phosphor-icons/react";
@@ -93,4 +100,35 @@ export function IconSetaCima({ className }: IconProps) {
 
 export function IconSetaBaixo({ className }: IconProps) {
   return <CaretDown {...props(className, "bold")} />;
+}
+
+export function IconRanking({ className }: IconProps) {
+  return <Trophy {...props(className, "fill")} />;
+}
+
+export function IconTreino({ className }: IconProps) {
+  return <Barbell {...props(className, "fill")} />;
+}
+
+/** Público "Observador adulto". */
+export function IconBinoculo({ className }: IconProps) {
+  return <Binoculars {...props(className, "fill")} />;
+}
+
+/** Público "Criança". */
+export function IconCrianca({ className }: IconProps) {
+  return <Smiley {...props(className, "fill")} />;
+}
+
+/** Site ainda não jogável ("Em breve"). */
+export function IconEmBreve({ className }: IconProps) {
+  return <Lock {...props(className, "fill")} />;
+}
+
+export function IconEditar({ className }: IconProps) {
+  return <PencilSimple {...props(className, "bold")} />;
+}
+
+export function IconLocal({ className }: IconProps) {
+  return <MapPin {...props(className, "fill")} />;
 }

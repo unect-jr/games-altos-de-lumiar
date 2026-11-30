@@ -56,11 +56,11 @@ Ler: `docs/produto.md` §6 e §8.
 
 ### Fase 2 — Entrada: site, perfil e menu
 Ler: `docs/frontend.md` §2, §3 e §4.
-- [ ] Rotas novas: `/sites`, `/perfil`, `/menu`, `/ranking`. `Inicio` continua com "Toque para começar" e leva a `/sites`.
-- [ ] Tela **Escolha o site**: 3 cartões grandes (foto do lodge quando houver); "Em breve" nos não jogáveis.
-- [ ] Tela **Seu perfil**: apelido opcional (teclado na tela do aparelho; sem validação chata), dois cartões grandes "Criança" e "Observador adulto".
-- [ ] **Menu do site**: Passeio em destaque; Álbum, Ranking, Treinos (Silhueta/Canto) e Créditos menores. Mostrar apelido e site, com opção de trocar.
-- [ ] `npm run build`.
+- [x] Rotas novas: `/sites`, `/perfil`, `/menu`, `/ranking`. `Inicio` continua com "Toque para começar" e leva a `/sites`.
+- [x] Tela **Escolha o site**: 3 cartões grandes (foto do lodge quando houver); "Em breve" nos não jogáveis.
+- [x] Tela **Seu perfil**: apelido opcional (teclado na tela do aparelho; sem validação chata), dois cartões grandes "Criança" e "Observador adulto".
+- [x] **Menu do site**: Passeio em destaque; Álbum, Ranking, Treinos (Silhueta/Canto) e Créditos menores. Mostrar apelido e site, com opção de trocar.
+- [x] `npm run build`.
 
 ### Fase 3 — Mapa do site (trilhas e pontos)
 Ler: `docs/frontend.md` §5.
@@ -121,3 +121,4 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 |---|---|---|---|
 | 30/11/2026 | 0 | Histórias formatadas, roadmap criado, docs atualizados para a v2 | — (sem commit ainda) |
 | 30/11/2026 | 1 | Tipos v2, `sites.ts` (3 sites, 7 pontos do Refúgio), `avesDoPonto` + `sortearAveDoPonto`, `PONTOS_RARIDADE`, store com perfil/site/partida (perfil e site no `localStorage`; público define a dificuldade) | `feat: dados e estado da v2` |
+| 30/11/2026 | 2 | Rotas `/sites`, `/perfil`, `/menu`, `/ranking` (placeholder até a fase 6); `Inicio` só com "Toque para começar" → `/sites`; `CabecalhoFoto` e `FotoFundo` reaproveitáveis; `Site.foto` (só o Refúgio tem foto); menu com Passeio em destaque, Álbum/Ranking e Treinos; voltar dos jogos leva ao `/menu` | `feat: entrada da v2 (site, perfil e menu)` |
