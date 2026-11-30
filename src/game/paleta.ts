@@ -30,6 +30,7 @@ const TOKENS = {
   neblina: "--color-neblina",
   pasto: "--color-pasto",
   canario: "--color-canario",
+  tie: "--color-tie",
   sabia: "--color-sabia",
   tinta: "--color-tinta",
 } as const;

@@ -90,3 +90,28 @@ export function criarSprites(p: Paleta): Sprites {
 export function spritesProntos(sprites: Sprites): Promise<void> {
   return Promise.all(Object.values(sprites).map((img) => img.decode())).then(() => undefined);
 }
+
+/** Balão de "!" sobre o personagem; `escala` 0..1 para o "pop". */
+export function desenharBalao(ctx: CanvasRenderingContext2D, p: Paleta, cx: number, base: number, t: number, escala: number) {
+  const w = t * 0.46;
+  const h = t * 0.56;
+  ctx.save();
+  ctx.translate(cx, base);
+  ctx.scale(escala, escala);
+  ctx.fillStyle = p.creme50;
+  ctx.strokeStyle = p.mata900;
+  ctx.lineWidth = Math.max(2, t * 0.04);
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h - t * 0.1, w, h, t * 0.1);
+  ctx.moveTo(-t * 0.07, -t * 0.1);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(t * 0.07, -t * 0.1);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = p.tinta;
+  ctx.beginPath();
+  ctx.roundRect(-t * 0.045, -h - t * 0.02, t * 0.09, h * 0.52, t * 0.04);
+  ctx.arc(0, -t * 0.23, t * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}

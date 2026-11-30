@@ -1,4 +1,5 @@
 // Lógica pura do Passeio: movimento por tile, colisão e câmera (sem React).
+import { menorCaminho } from "./caminho";
 import { INICIO, MAPA_ALTURA, MAPA_LARGURA, podeAndar } from "./map";
 
 export type Direcao = "cima" | "baixo" | "esquerda" | "direita";
@@ -27,6 +28,8 @@ export type EstadoPasseio = {
   segurando: Direcao[];
   /** Toque rápido (apertou e soltou antes do passo começar) ainda vale um passo. */
   pedido: Direcao | null;
+  /** Caminho automático (toque no mapa); qualquer comando novo cancela. */
+  rota: Direcao[];
   passos: number;
   /** Durante um encontro o personagem não anda. */
   pausado: boolean;
@@ -42,6 +45,7 @@ export function criarEstado(): EstadoPasseio {
     direcao: "baixo",
     segurando: [],
     pedido: null,
+    rota: [],
     passos: 0,
     pausado: false,
   };
@@ -50,6 +54,19 @@ export function criarEstado(): EstadoPasseio {
 export function segurar(estado: EstadoPasseio, direcao: Direcao) {
   if (!estado.segurando.includes(direcao)) estado.segurando.push(direcao);
   estado.pedido = direcao;
+  estado.rota.length = 0;
+}
+
+/** Caminha sozinho até o tile pelo menor caminho. Retorna false se não dá para chegar. */
+export function irPara(estado: EstadoPasseio, x: number, y: number): boolean {
+  if (estado.pausado) return false;
+  // Se está no meio de um passo, o caminho parte do tile de destino desse passo.
+  const caminho = menorCaminho(estado, { x, y }, MAPA_LARGURA, MAPA_ALTURA, podeAndar);
+  if (!caminho) return false;
+  estado.segurando.length = 0;
+  estado.pedido = null;
+  estado.rota = caminho;
+  return true;
 }
 
 export function soltar(estado: EstadoPasseio, direcao: Direcao) {
@@ -60,6 +77,7 @@ export function soltar(estado: EstadoPasseio, direcao: Direcao) {
 export function soltarTudo(estado: EstadoPasseio) {
   estado.segurando.length = 0;
   estado.pedido = null;
+  estado.rota.length = 0;
 }
 
 /** Volta a andar depois de um encontro. */
@@ -109,16 +127,19 @@ export function atualizar(
   }
 
   if (estado.progresso >= 1) {
-    const direcao = estado.segurando[estado.segurando.length - 1] ?? estado.pedido;
+    const manual = estado.segurando[estado.segurando.length - 1] ?? estado.pedido;
     estado.pedido = null;
+    if (manual) estado.rota.length = 0;
+    const direcao = manual ?? estado.rota.shift();
     if (direcao) {
       const virou = estado.direcao !== direcao;
       if (tentarPasso(estado, direcao)) {
         // Aproveita o tempo que sobrou para o andar contínuo não "engasgar".
         estado.progresso = Math.min(sobra / DURACAO_PASSO, 0.99);
         mudou = true;
-      } else if (virou) {
-        mudou = true;
+      } else {
+        estado.rota.length = 0;
+        if (virou) mudou = true;
       }
     }
   }

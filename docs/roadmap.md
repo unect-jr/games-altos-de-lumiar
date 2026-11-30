@@ -64,12 +64,12 @@ Ler: `docs/frontend.md` §2, §3 e §4.
 
 ### Fase 3 — Mapa do site (trilhas e pontos)
 Ler: `docs/frontend.md` §5.
-- [ ] Trocar a matriz de `game/map.ts` pela nova (24 × 16) com a legenda nova; só trilha, ponte, início e pontos são andáveis.
-- [ ] Desenhar em `game/tiles.ts`: rio, ponte, pedra, e um ícone/desenho por tipo de ponto (plataforma de madeira, comedouro, bebedouro vermelho, hide de madeira, deck).
-- [ ] Encontros **deixam de ser por tile de mato**: só acontecem nos pontos (fase 5).
-- [ ] Toque/clique num ponto ou trilha → o mascote caminha até lá pelo menor caminho (BFS em módulo puro `game/caminho.ts`). D-pad e teclado continuam.
-- [ ] Ao chegar num ponto: plaquinha com o nome do ponto.
-- [ ] `npm run build`.
+- [x] Trocar a matriz de `game/map.ts` pela nova (24 × 16) com a legenda nova; só trilha, ponte, início e pontos são andáveis.
+- [x] Desenhar em `game/tiles.ts`: rio, ponte, pedra, e um ícone/desenho por tipo de ponto (plataforma de madeira, comedouro, bebedouro vermelho, hide de madeira, deck).
+- [x] Encontros **deixam de ser por tile de mato**: só acontecem nos pontos (fase 5).
+- [x] Toque/clique num ponto ou trilha → o mascote caminha até lá pelo menor caminho (BFS em módulo puro `game/caminho.ts`). D-pad e teclado continuam.
+- [x] Ao chegar num ponto: plaquinha com o nome do ponto.
+- [x] `npm run build`.
 
 ### Fase 4 — Mascote animado
 Ler: `docs/frontend.md` §5 (Mascote).
@@ -122,3 +122,4 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 0 | Histórias formatadas, roadmap criado, docs atualizados para a v2 | — (sem commit ainda) |
 | 30/11/2026 | 1 | Tipos v2, `sites.ts` (3 sites, 7 pontos do Refúgio), `avesDoPonto` + `sortearAveDoPonto`, `PONTOS_RARIDADE`, store com perfil/site/partida (perfil e site no `localStorage`; público define a dificuldade) | `feat: dados e estado da v2` |
 | 30/11/2026 | 2 | Rotas `/sites`, `/perfil`, `/menu`, `/ranking` (placeholder até a fase 6); `Inicio` só com "Toque para começar" → `/sites`; `CabecalhoFoto` e `FotoFundo` reaproveitáveis; `Site.foto` (só o Refúgio tem foto); menu com Passeio em destaque, Álbum/Ranking e Treinos; voltar dos jogos leva ao `/menu` | `feat: entrada da v2 (site, perfil e menu)` |
+| 30/11/2026 | 3 | Mapa novo 24×16 (só trilha/ponte/início/pontos andáveis); rio, ponte, pedra, mata e desenho por tipo de ponto (plataforma no tile; comedouro, bebedouro e hide no tile vizinho; deck até a água) com bandeirinha; encontros por tile removidos; `game/caminho.ts` (BFS) + `irPara` no engine: toque/clique leva o mascote pela trilha, com marquinha do destino; plaquinha com o nome ao parar num ponto (registra `visitarPonto`); balão "!" guardado em `sprites.ts` para a fase 5 | `feat: mapa do site com trilhas e pontos` |

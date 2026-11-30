@@ -1,15 +1,17 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { DPad } from "../components/jogo/DPad";
 import { EncounterSheet, type ResultadoEncontro } from "../components/jogo/EncounterSheet";
 import { LevelIntro } from "../components/jogo/LevelIntro";
 import { IconAlbum, IconPasseio } from "../components/ui/icons";
 import { aves } from "../data/aves";
-import type { Ave, Dificuldade } from "../data/types";
-import { criarEncontros, verificarEncontro, type EstadoEncontros } from "../game/encontros";
+import { getSite, pontoPorCodigo, SITE_PADRAO } from "../data/sites";
+import type { Ave, Dificuldade, PontoObservacao, Site } from "../data/types";
 import {
   atualizar,
   camera,
   criarEstado,
+  irPara,
   posicaoVisual,
   retomar,
   segurar,
@@ -19,10 +21,10 @@ import {
   type EstadoPasseio,
   type Ponto,
 } from "../game/engine";
-import { infoEm } from "../game/map";
-import { lerPaleta, type Paleta } from "../game/paleta";
+import { codigoEm, podeAndar } from "../game/map";
+import { lerPaleta } from "../game/paleta";
 import { criarSprites, spritesProntos, SPRITE_ALTURA } from "../game/sprites";
-import { desenharTileBalancando, renderizarMapa } from "../game/tiles";
+import { renderizarMapa } from "../game/tiles";
 import { GameShell } from "../layouts/GameShell";
 import { CONFIG_DIFICULDADE } from "../quiz/montarRodada";
 import { useSessao } from "../store/sessao";
@@ -30,9 +32,6 @@ import { useSessao } from "../store/sessao";
 /** Tile base (px CSS) e quantos tiles cabem, no mínimo, no lado menor da tela. */
 const TILE_BASE = 32;
 const TILES_VISIVEIS = 10;
-/** Duração do "arbusto balançando + !" antes de abrir o encontro. */
-const ANIM_ENCONTRO_MS = 700;
-const ANIM_ENCONTRO_REDUZIDA_MS = 350;
 
 const TECLAS: Record<string, Direcao> = {
   ArrowUp: "cima",
@@ -49,45 +48,41 @@ function direcaoDaTecla(e: KeyboardEvent): Direcao | undefined {
   return TECLAS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 }
 
-/** Balão de "!" sobre o personagem; `escala` 0..1 para o "pop". */
-function desenharBalao(ctx: CanvasRenderingContext2D, p: Paleta, cx: number, base: number, t: number, escala: number) {
-  const w = t * 0.46;
-  const h = t * 0.56;
-  ctx.save();
-  ctx.translate(cx, base);
-  ctx.scale(escala, escala);
-  ctx.fillStyle = p.creme50;
-  ctx.strokeStyle = p.mata900;
-  ctx.lineWidth = Math.max(2, t * 0.04);
-  ctx.beginPath();
-  ctx.roundRect(-w / 2, -h - t * 0.1, w, h, t * 0.1);
-  ctx.moveTo(-t * 0.07, -t * 0.1);
-  ctx.lineTo(0, 0);
-  ctx.lineTo(t * 0.07, -t * 0.1);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = p.tinta;
-  ctx.beginPath();
-  ctx.roundRect(-t * 0.045, -h - t * 0.02, t * 0.09, h * 0.52, t * 0.04);
-  ctx.arc(0, -t * 0.23, t * 0.05, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+const VIZINHOS = [
+  [0, -1],
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+] as const;
+
+/**
+ * Tile para onde o toque leva: o próprio tile se for andável; se tocou na
+ * estrutura de um ponto (comedouro, hide...), o ponto ao lado.
+ */
+function destinoDoToque(x: number, y: number): { x: number; y: number } | null {
+  if (podeAndar(x, y)) return { x, y };
+  for (const [dx, dy] of VIZINHOS) {
+    if (codigoEm(x + dx, y + dy)) return { x: x + dx, y: y + dy };
+  }
+  return null;
 }
 
 type MapaPasseioProps = {
   estado: EstadoPasseio;
-  encontros: EstadoEncontros;
+  site: Site;
   dificuldade: Dificuldade;
   sequencia: number;
   onResultado: (resultado: ResultadoEncontro) => void;
   onTrocarNivel: () => void;
 };
 
-function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, onTrocarNivel }: MapaPasseioProps) {
-  const { progresso } = useSessao();
+function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTrocarNivel }: MapaPasseioProps) {
+  const { progresso, visitarPonto } = useSessao();
   const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [encontro, setEncontro] = useState<{ ave: Ave; chave: number } | null>(null);
+  /** Ponto onde o mascote está parado (mostra a plaquinha). */
+  const [pontoAtual, setPontoAtual] = useState<PontoObservacao | null>(null);
   const descobertas = Object.keys(progresso.descobertas).length;
 
   useEffect(() => {
@@ -98,8 +93,7 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
 
     const paleta = lerPaleta();
     const sprites = criarSprites(paleta);
-    const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duracaoAnim = reduzir ? ANIM_ENCONTRO_REDUZIDA_MS : ANIM_ENCONTRO_MS;
+    const tipoDoPonto = (codigo: string) => pontoPorCodigo(site, codigo)?.tipo;
 
     // Tudo em pixels do aparelho (já escalado pelo devicePixelRatio).
     let t = TILE_BASE;
@@ -108,16 +102,22 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
     let raf = 0;
     let ultimo = 0;
     let ativo = true;
-    /** Encontro sorteado, mostrando a animação antes de abrir a tela. */
-    let surgindo: { ave: Ave; x: number; y: number; inicio: number } | null = null;
+    /** Destino do toque (marquinha no chão até chegar). */
+    let alvo: Ponto | null = null;
+    /** Dígito do ponto onde o mascote está parado ("" = nenhum). */
+    let codigoParado = "";
     const pos: Ponto = { x: 0, y: 0 };
     const cam: Ponto = { x: 0, y: 0 };
 
-    function aoChegar(x: number, y: number): boolean {
-      const ave = verificarEncontro(encontros, infoEm(x, y).habitat);
-      if (!ave) return false;
-      surgindo = { ave, x, y, inicio: performance.now() };
-      return true;
+    /** Plaquinha: só quando o mascote para num ponto (passar direto não conta). */
+    function conferirPonto() {
+      const codigo = estado.progresso >= 1 ? (codigoEm(estado.x, estado.y) ?? "") : "";
+      if (codigo === codigoParado) return;
+      codigoParado = codigo;
+      const ponto = codigo ? (pontoPorCodigo(site, codigo) ?? null) : null;
+      if (!ativo) return;
+      setPontoAtual(ponto);
+      if (ponto) visitarPonto(ponto.id);
     }
 
     function redimensionar() {
@@ -130,12 +130,12 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
       const novoT = Math.round(tileCss * dpr);
       if (novoT !== t || !mapa) {
         t = novoT;
-        mapa = renderizarMapa(paleta, t);
+        mapa = renderizarMapa(paleta, t, tipoDoPonto);
       }
       precisaDesenhar = true;
     }
 
-    function desenhar(agora: number) {
+    function desenhar() {
       if (!ctx || !canvas || !mapa) return;
       posicaoVisual(estado, pos);
       camera(pos, t, canvas.width, canvas.height, cam);
@@ -144,14 +144,15 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(mapa, -cam.x, -cam.y);
 
-      // Encontro: o arbusto do tile balança (amortecido).
-      const k = surgindo ? Math.min((agora - surgindo.inicio) / duracaoAnim, 1) : 0;
-      if (surgindo && !reduzir) {
-        const dx = Math.sin(k * Math.PI * 6) * t * 0.08 * (1 - k);
-        ctx.save();
-        ctx.translate(-cam.x, -cam.y);
-        desenharTileBalancando(ctx, paleta, surgindo.x, surgindo.y, t, dx);
-        ctx.restore();
+      // Marquinha do destino do toque.
+      if (alvo) {
+        ctx.strokeStyle = paleta.creme50;
+        ctx.lineWidth = Math.max(2, t * 0.06);
+        ctx.setLineDash([t * 0.1, t * 0.08]);
+        ctx.beginPath();
+        ctx.arc(alvo.x * t - cam.x + t / 2, alvo.y * t - cam.y + t / 2, t * 0.36, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
 
       // Personagem: base no pé do tile, com balanço leve enquanto anda.
@@ -172,27 +173,19 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
       if (estado.direcao === "direita") ctx.scale(-1, 1);
       ctx.drawImage(img, -larguraSprite / 2, -alturaSprite, larguraSprite, alturaSprite);
       ctx.restore();
-
-      if (surgindo) {
-        const pop = reduzir ? 1 : Math.min(k / 0.25, 1);
-        desenharBalao(ctx, paleta, baseX, baseY - alturaSprite - t * 0.05, t, pop);
-      }
     }
 
     function quadro(agora: number) {
       const dt = Math.min(agora - ultimo, 50);
       ultimo = agora;
-      if (atualizar(estado, dt, aoChegar)) precisaDesenhar = true;
-      if (surgindo) {
+      if (atualizar(estado, dt)) precisaDesenhar = true;
+      if (alvo && estado.progresso >= 1 && estado.rota.length === 0) {
+        alvo = null;
         precisaDesenhar = true;
-        if (agora - surgindo.inicio >= duracaoAnim) {
-          const { ave } = surgindo;
-          surgindo = null;
-          if (ativo) setEncontro({ ave, chave: agora });
-        }
       }
+      conferirPonto();
       if (precisaDesenhar) {
-        desenhar(agora);
+        desenhar();
         precisaDesenhar = false;
       }
       raf = requestAnimationFrame(quadro);
@@ -219,7 +212,24 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
       const direcao = direcaoDaTecla(e);
       if (!direcao) return;
       e.preventDefault();
-      if (!e.repeat) segurar(estado, direcao);
+      if (!e.repeat) {
+        segurar(estado, direcao);
+        alvo = null;
+      }
+    }
+
+    /** Toque/clique no mapa: o mascote vai sozinho até lá pela trilha. */
+    function aoTocarMapa(e: PointerEvent) {
+      if (!canvas || estado.pausado) return;
+      const rect = canvas.getBoundingClientRect();
+      const escala = canvas.width / rect.width;
+      const x = Math.floor(((e.clientX - rect.left) * escala + cam.x) / t);
+      const y = Math.floor(((e.clientY - rect.top) * escala + cam.y) / t);
+      const destino = destinoDoToque(x, y);
+      if (destino && irPara(estado, destino.x, destino.y)) {
+        alvo = estado.rota.length > 0 || estado.progresso < 1 ? destino : null;
+        precisaDesenhar = true;
+      }
     }
 
     function aoSoltar(e: KeyboardEvent) {
@@ -240,6 +250,7 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
         if (ativo) precisaDesenhar = true;
       });
 
+    canvas.addEventListener("pointerdown", aoTocarMapa);
     window.addEventListener("keydown", aoApertar);
     window.addEventListener("keyup", aoSoltar);
     window.addEventListener("blur", aoPerderFoco);
@@ -250,15 +261,15 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
       ativo = false;
       cancelAnimationFrame(raf);
       observador.disconnect();
+      canvas.removeEventListener("pointerdown", aoTocarMapa);
       window.removeEventListener("keydown", aoApertar);
       window.removeEventListener("keyup", aoSoltar);
       window.removeEventListener("blur", aoPerderFoco);
       document.removeEventListener("visibilitychange", aoMudarVisibilidade);
       soltarTudo(estado);
-      // saiu no meio da animação: o encontro some e o personagem volta a andar
       retomar(estado);
     };
-  }, [estado, encontros]);
+  }, [estado, site, visitarPonto]);
 
   function fecharEncontro(resultado: ResultadoEncontro) {
     setEncontro(null);
@@ -271,9 +282,25 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="Mapa do lodge visto de cima. Use as setas para andar. Aves aparecem no mato, no jardim, no campo e no deck do lago."
-        className="absolute inset-0 size-full"
+        aria-label={`Mapa do ${site.nome} visto de cima. Toque numa trilha ou num ponto de observação para ir até lá, ou use as setas.`}
+        className="absolute inset-0 size-full touch-none"
       />
+
+      <AnimatePresence>
+        {pontoAtual && !encontro && (
+          <motion.div
+            key={pontoAtual.id}
+            role="status"
+            initial={{ opacity: 0, y: -16, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -16, scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 400, damping: 26 }}
+            className="pointer-events-none absolute inset-x-0 top-20 mx-auto w-fit max-w-[80%] rounded-cartao border-4 border-madeira-escura bg-madeira px-5 py-2 text-center font-titulo text-botao font-semibold text-creme-50 shadow-cartao"
+          >
+            {pontoAtual.nome}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {encontro ? (
         <EncounterSheet
@@ -313,11 +340,11 @@ function MapaPasseio({ estado, encontros, dificuldade, sequencia, onResultado, o
 }
 
 export function Passeio() {
-  const { progresso, definirDificuldade, somarRodada } = useSessao();
+  const { progresso, siteId, definirDificuldade, somarRodada } = useSessao();
+  const site = getSite(siteId ?? SITE_PADRAO);
   const [etapa, setEtapa] = useState<"nivel" | "mapa">("nivel");
   // posição e contadores sobrevivem à troca de nível
   const [estado] = useState(criarEstado);
-  const [encontros] = useState(criarEncontros);
   const [pontos, setPontos] = useState(0);
   const [sequencia, setSequencia] = useState(0);
 
@@ -338,7 +365,7 @@ export function Passeio() {
         <LevelIntro
           icone={<IconPasseio className="size-20" />}
           pergunta="Vamos passear!"
-          texto="Ande pelo lodge e procure aves no mato, no jardim, no campo e no lago."
+          texto="Ande pelas trilhas e visite os pontos de observação. Toque no mapa para ir até lá."
           dificuldade={progresso.dificuldade}
           onMudarDificuldade={definirDificuldade}
           onComecar={() => setEtapa("mapa")}
@@ -347,7 +374,7 @@ export function Passeio() {
       ) : (
         <MapaPasseio
           estado={estado}
-          encontros={encontros}
+          site={site}
           dificuldade={progresso.dificuldade}
           sequencia={sequencia}
           onResultado={aoResultado}

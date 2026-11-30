@@ -1,60 +1,61 @@
-// Mapa demonstrativo do lodge (docs/frontend.md §5), em dados.
-import type { Habitat } from "../data/types";
+// Mapa demonstrativo do Refúgio das Aves (docs/frontend.md §5), em dados.
+// Só trilha, ponte, início e pontos de observação são andáveis.
 
 export type TileTipo =
   | "arvore"
-  | "agua"
-  | "casa"
+  | "mata"
+  | "lago"
+  | "rio"
   | "pedra"
+  | "sede"
   | "grama"
-  | "trilha"
-  | "inicio"
-  | "mato"
   | "jardim"
   | "campo"
-  | "deck"
-  | "comedouro";
+  | "trilha"
+  | "ponte"
+  | "inicio"
+  | "ponto";
 
 type InfoTile = {
   tipo: TileTipo;
   andavel: boolean;
-  /** Habitat do tile; só os que têm habitat geram encontros. */
-  habitat?: Habitat;
+  /** Dígito do ponto de observação (só em tiles `ponto`). */
+  codigo?: string;
 };
 
 const LEGENDA: Record<string, InfoTile> = {
   T: { tipo: "arvore", andavel: false },
-  "~": { tipo: "agua", andavel: false },
-  H: { tipo: "casa", andavel: false },
+  m: { tipo: "mata", andavel: false },
+  "~": { tipo: "lago", andavel: false },
+  r: { tipo: "rio", andavel: false },
   R: { tipo: "pedra", andavel: false },
-  ".": { tipo: "grama", andavel: true },
+  H: { tipo: "sede", andavel: false },
+  ".": { tipo: "grama", andavel: false },
+  j: { tipo: "jardim", andavel: false },
+  g: { tipo: "campo", andavel: false },
   ",": { tipo: "trilha", andavel: true },
+  "=": { tipo: "ponte", andavel: true },
   S: { tipo: "inicio", andavel: true },
-  m: { tipo: "mato", andavel: true, habitat: "mata" },
-  j: { tipo: "jardim", andavel: true, habitat: "jardim" },
-  g: { tipo: "campo", andavel: true, habitat: "campo" },
-  d: { tipo: "deck", andavel: true, habitat: "agua" },
-  c: { tipo: "comedouro", andavel: true, habitat: "comedouro" },
 };
 
 // Matriz da seção 5, usada como está.
 const MATRIZ = [
-  "TTmmmmmmTTTTTTmmmmmmmmTT",
-  "TmmmmmmmmmTTTmmmmmmmmmmT",
-  "Tmmm....mm.,,.mm...mmmmT",
-  "Tm.....R...,,.........mT",
-  "T..~~~~~...,,..HHHHH..jT",
-  "T.~~~~~~~..,,..HHHHH.jjT",
-  "T.~~~~~dddd,,..,,,,,,.jT",
-  "T.~~~~~dddd,,.S,,,,,,.jT",
-  "T.~~~~~~~..,,..jjjj..ggT",
-  "T..~~~~~...,,..jjjjjjggT",
-  "T...~~~....,,..cj.c..ggT",
-  "T..........,,.........gT",
-  "Tgg.......,,,,,,,,,..ggT",
-  "Tggg.....,,.......,,,.gT",
-  "TT,,,,,,,,,..gg...,,,,,T",
   "TTTTTTTTTTTTTTTTTTTTTTTT",
+  "TmmmmmmmmTTmmmmmmmmmmmmT",
+  "Tmmmmm1,,,,,,,,,,2mmmmmT",
+  "Tmmmmm,mmmmmmmmmm,mmmggT",
+  "T~~~mm,mmmmmmmmmm,gggggT",
+  "T~~~~~,..........,gggggT",
+  "T~~~~5,....HHHH..3gggggT",
+  "T~~~~~,....HHHH..,gggggT",
+  "T~~~~~,,,,,,S,,,,,jjjjjT",
+  "T.rr..,.....,....4jjjjjT",
+  "T.rr..,.....,.......jjjT",
+  "T.rr..,,,,,,,,,,,,,,,.gT",
+  "T6==,,,.......7ggggggggT",
+  "T.rrR.....mmmm....gggggT",
+  "TTrrTTTTmmmmmmTTTTTTTTTT",
+  "TTrrTTTTTTTTTTTTTTTTTTTT",
 ];
 
 export const MAPA_LARGURA = MATRIZ[0].length;
@@ -62,6 +63,7 @@ export const MAPA_ALTURA = MATRIZ.length;
 
 const tiles: InfoTile[][] = MATRIZ.map((linha) =>
   [...linha].map((simbolo) => {
+    if (/^[1-9]$/.test(simbolo)) return { tipo: "ponto", andavel: true, codigo: simbolo };
     const info = LEGENDA[simbolo];
     if (!info) throw new Error(`Símbolo desconhecido no mapa: "${simbolo}"`);
     return info;
@@ -79,6 +81,11 @@ export function tileEm(x: number, y: number): TileTipo {
 
 export function podeAndar(x: number, y: number): boolean {
   return infoEm(x, y).andavel;
+}
+
+/** Dígito do ponto de observação no tile, se houver. */
+export function codigoEm(x: number, y: number): string | undefined {
+  return infoEm(x, y).codigo;
 }
 
 function acharInicio(): { x: number; y: number } {
