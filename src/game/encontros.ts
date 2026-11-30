@@ -1,6 +1,7 @@
 // Encontros do Passeio: chance por passo, habitat do tile e raridade (sem React).
 import { avesDoHabitat } from "../data/aves";
-import type { Ave, Habitat, Raridade } from "../data/types";
+import { avesDoPonto } from "../data/sites";
+import type { Ave, Habitat, PontoObservacao, Raridade } from "../data/types";
 import type { Rng } from "../quiz/montarRodada";
 
 /** Chance de encontro ao entrar num tile com habitat. */
@@ -34,7 +35,20 @@ export function criarEncontros(): EstadoEncontros {
 
 /** Sorteia uma ave do habitat, ponderada pela raridade. */
 export function sortearAve(habitat: Habitat, evitarId: string | null, rng: Rng = Math.random): Ave | null {
-  const todas = avesDoHabitat(habitat);
+  return sortearPonderado(avesDoHabitat(habitat), evitarId, rng);
+}
+
+/** Sorteia uma ave do ponto de observação, ponderada pela raridade. */
+export function sortearAveDoPonto(
+  ponto: PontoObservacao,
+  evitarId: string | null,
+  rng: Rng = Math.random,
+): Ave | null {
+  return sortearPonderado(avesDoPonto(ponto), evitarId, rng);
+}
+
+/** Sorteio com peso pela raridade; evita repetir `evitarId` se houver outra opção. */
+export function sortearPonderado(todas: Ave[], evitarId: string | null, rng: Rng = Math.random): Ave | null {
   const candidatas = todas.length > 1 ? todas.filter((ave) => ave.id !== evitarId) : todas;
   const total = candidatas.reduce((soma, ave) => soma + PESO_RARIDADE[ave.raridade], 0);
   let sorteio = rng() * total;

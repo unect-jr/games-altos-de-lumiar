@@ -1,9 +1,15 @@
 import { createContext, useContext } from "react";
-import type { Dificuldade, Progresso } from "../data/types";
+import type { Dificuldade, Partida, Perfil, Progresso, Publico } from "../data/types";
 import { DIFICULDADE_PADRAO } from "../quiz/montarRodada";
 
 // Store da sessão: Context + useReducer. Tudo em memória;
-// só a escolha de som é lembrada (localStorage, no Provider).
+// som, perfil e site são lembrados (localStorage, no Provider).
+
+/** Dificuldade inicial de cada público (HU 13). */
+export const DIFICULDADE_DO_PUBLICO: Record<Publico, Dificuldade> = {
+  crianca: "facil",
+  adulto: "medio",
+};
 
 export type EstadoSessao = {
   /** O usuário já tocou em "Toque para começar" nesta sessão. */
@@ -11,6 +17,10 @@ export type EstadoSessao = {
   progresso: Progresso;
   /** Aves já vistas no Álbum (as outras ganham o selo "Nova!"). */
   vistas: string[];
+  perfil: Perfil | null;
+  siteId: string | null;
+  /** Passeio em andamento (`null` fora do Passeio). */
+  partida: Partida | null;
 };
 
 export type AcaoSessao =
@@ -19,20 +29,44 @@ export type AcaoSessao =
   | { tipo: "definirDificuldade"; dificuldade: Dificuldade }
   | { tipo: "descobrir"; aveIds: string[]; data: string }
   | { tipo: "marcarVistas" }
-  | { tipo: "somarRodada"; pontos: number; melhorSequencia: number };
+  | { tipo: "somarRodada"; pontos: number; melhorSequencia: number }
+  | { tipo: "definirPerfil"; perfil: Perfil }
+  | { tipo: "escolherSite"; siteId: string }
+  | { tipo: "iniciarPartida" }
+  | { tipo: "visitarPonto"; pontoId: string }
+  | { tipo: "registrarNaPartida"; aveId: string; pontos: number; sequencia: number }
+  | { tipo: "encerrarPartida" };
 
-export function estadoInicial(somLigado: boolean): EstadoSessao {
+export type PersistidoSessao = {
+  somLigado: boolean;
+  perfil: Perfil | null;
+  siteId: string | null;
+};
+
+export function estadoInicial({ somLigado, perfil, siteId }: PersistidoSessao): EstadoSessao {
   return {
     iniciado: false,
     progresso: {
       descobertas: {},
       pontuacao: 0,
       melhorSequencia: 0,
-      dificuldade: DIFICULDADE_PADRAO,
+      dificuldade: perfil ? DIFICULDADE_DO_PUBLICO[perfil.publico] : DIFICULDADE_PADRAO,
       somLigado,
     },
     vistas: [],
+    perfil,
+    siteId,
+    partida: null,
   };
+}
+
+function novaPartida(siteId: string): Partida {
+  return { siteId, avesIdentificadas: [], pontosVisitados: [], pontos: 0, melhorSequencia: 0 };
+}
+
+/** Adiciona sem repetir. */
+function comItem(lista: string[], id: string): string[] {
+  return lista.includes(id) ? lista : [...lista, id];
 }
 
 export function reduzirSessao(estado: EstadoSessao, acao: AcaoSessao): EstadoSessao {
@@ -65,6 +99,38 @@ export function reduzirSessao(estado: EstadoSessao, acao: AcaoSessao): EstadoSes
           melhorSequencia: Math.max(progresso.melhorSequencia, acao.melhorSequencia),
         },
       };
+    case "definirPerfil":
+      return {
+        ...estado,
+        perfil: acao.perfil,
+        progresso: { ...progresso, dificuldade: DIFICULDADE_DO_PUBLICO[acao.perfil.publico] },
+      };
+    case "escolherSite":
+      if (estado.siteId === acao.siteId) return estado;
+      return { ...estado, siteId: acao.siteId, partida: null };
+    case "iniciarPartida":
+      if (!estado.siteId) return estado;
+      return { ...estado, partida: novaPartida(estado.siteId) };
+    case "visitarPonto": {
+      const { partida } = estado;
+      if (!partida || partida.pontosVisitados.includes(acao.pontoId)) return estado;
+      return { ...estado, partida: { ...partida, pontosVisitados: [...partida.pontosVisitados, acao.pontoId] } };
+    }
+    case "registrarNaPartida": {
+      const { partida } = estado;
+      if (!partida) return estado;
+      return {
+        ...estado,
+        partida: {
+          ...partida,
+          avesIdentificadas: comItem(partida.avesIdentificadas, acao.aveId),
+          pontos: partida.pontos + acao.pontos,
+          melhorSequencia: Math.max(partida.melhorSequencia, acao.sequencia),
+        },
+      };
+    }
+    case "encerrarPartida":
+      return estado.partida ? { ...estado, partida: null } : estado;
   }
 }
 
@@ -83,6 +149,19 @@ export type Sessao = {
   marcarVistas: () => void;
   /** Soma os pontos de uma rodada/encontro ao total da sessão. */
   somarRodada: (pontos: number, melhorSequencia: number) => void;
+  perfil: Perfil | null;
+  siteId: string | null;
+  partida: Partida | null;
+  /** Salva o perfil e ajusta a dificuldade inicial pelo público. */
+  definirPerfil: (perfil: Perfil) => void;
+  /** Troca de site (encerra o passeio em andamento). */
+  escolherSite: (siteId: string) => void;
+  /** Começa um passeio novo no site atual. */
+  iniciarPartida: () => void;
+  visitarPonto: (pontoId: string) => void;
+  /** Ave identificada no passeio: soma pontos e guarda a ave (o Álbum é com `descobrir`). */
+  registrarNaPartida: (aveId: string, pontos: number, sequencia: number) => void;
+  encerrarPartida: () => void;
 };
 
 export const SessaoContext = createContext<Sessao | null>(null);

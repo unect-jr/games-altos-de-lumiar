@@ -1,6 +1,6 @@
 // Pontuação e andamento de uma rodada. Módulo puro (sem React).
 // Uso típico: useReducer(reduzirRodada, rodada, iniciarEstado).
-import type { Rodada } from "../data/types";
+import type { Raridade, Rodada } from "../data/types";
 import { CONFIG_DIFICULDADE } from "./montarRodada";
 
 export const PONTOS_ACERTO = 10;
@@ -9,10 +9,20 @@ export const BONUS_MAXIMO = 10;
 /** Acerto na 2ª tentativa (Fácil): metade dos pontos, sem bônus. */
 export const PONTOS_SEGUNDA_TENTATIVA = 5;
 
-/** Pontos de um acerto de primeira. `sequencia` inclui o acerto atual (1, 2, 3...). */
-export function pontosDoAcerto(sequencia: number): number {
+/** Pontos base do acerto no Passeio: ave mais rara vale mais. */
+export const PONTOS_RARIDADE: Record<Raridade, number> = {
+  comum: PONTOS_ACERTO,
+  incomum: 15,
+  rara: 25,
+};
+
+/**
+ * Pontos de um acerto de primeira. `sequencia` inclui o acerto atual (1, 2, 3...).
+ * Sem `raridade` (Treinos), vale o acerto padrão.
+ */
+export function pontosDoAcerto(sequencia: number, raridade: Raridade = "comum"): number {
   const bonus = Math.min(Math.max(sequencia - 1, 0) * BONUS_POR_SEQUENCIA, BONUS_MAXIMO);
-  return PONTOS_ACERTO + bonus;
+  return PONTOS_RARIDADE[raridade] + bonus;
 }
 
 /** Estrelas do resumo (1 a 3). Nunca zero: erro não é punitivo. */

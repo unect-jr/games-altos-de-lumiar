@@ -45,6 +45,47 @@ export type Progresso = {
   somLigado: boolean;
 };
 
+// ---- v2: sites, pontos de observação, perfil e partida ----
+
+export type Publico = "crianca" | "adulto";
+
+/** Perfil fica só no aparelho. Apelido é opcional (sem dado pessoal). */
+export type Perfil = {
+  apelido: string | null;
+  publico: Publico;
+};
+
+export type TipoPonto = "plataforma" | "comedouro" | "bebedouro" | "hide" | "deck";
+
+export type PontoObservacao = {
+  id: string;
+  /** Dígito que marca o ponto na matriz do mapa (`game/map.ts`). */
+  codigo: string;
+  tipo: TipoPonto;
+  /** Nome provisório até o cliente enviar os nomes reais. */
+  nome: string;
+  habitats: Habitat[];
+};
+
+export type Site = {
+  id: string;
+  nome: string;
+  /** Só um site é jogável no protótipo; os outros mostram "Em breve". */
+  jogavel: boolean;
+  pontos: PontoObservacao[];
+};
+
+/** Passeio em andamento. */
+export type Partida = {
+  siteId: string;
+  /** Ids das aves identificadas neste passeio (sem repetição). */
+  avesIdentificadas: string[];
+  /** Ids dos pontos visitados neste passeio (sem repetição). */
+  pontosVisitados: string[];
+  pontos: number;
+  melhorSequencia: number;
+};
+
 export type Pergunta = {
   aveId: string;
   /** Ids das opções, já embaralhadas (inclui a resposta). */

@@ -47,12 +47,12 @@ Ordem de prioridade: as fases 3 a 5 são o coração da demo. Se faltar tempo, a
 
 ### Fase 1 — Dados e estado
 Ler: `docs/produto.md` §6 e §8.
-- [ ] `data/types.ts`: `Publico` (`'crianca' | 'adulto'`), `Perfil`, `TipoPonto` (`'plataforma' | 'comedouro' | 'bebedouro' | 'hide' | 'deck'`), `PontoObservacao` (id, código no mapa, tipo, nome, habitats), `Site` (id, nome, jogável, pontos).
-- [ ] `data/sites.ts`: os 3 sites; só o Refúgio é jogável, com os 7 pontos da tabela do `docs/frontend.md` §5.
-- [ ] Função pura `avesDoPonto(ponto)` (aves cujos `habitats` cruzam os do ponto) e sorteio ponderado pela raridade (reaproveitar `PESO_RARIDADE` de `game/encontros.ts`).
-- [ ] Pontos por raridade em `quiz/pontuacao.ts` (comum 10, incomum 15, rara 25; mantém o bônus de sequência).
-- [ ] Store: perfil, site atual e "partida" (aves vistas e pontos do passeio atual). Persistência opcional com try/catch.
-- [ ] `npm run build`.
+- [x] `data/types.ts`: `Publico` (`'crianca' | 'adulto'`), `Perfil`, `TipoPonto` (`'plataforma' | 'comedouro' | 'bebedouro' | 'hide' | 'deck'`), `PontoObservacao` (id, código no mapa, tipo, nome, habitats), `Site` (id, nome, jogável, pontos).
+- [x] `data/sites.ts`: os 3 sites; só o Refúgio é jogável, com os 7 pontos da tabela do `docs/frontend.md` §5.
+- [x] Função pura `avesDoPonto(ponto)` (aves cujos `habitats` cruzam os do ponto) e sorteio ponderado pela raridade (reaproveitar `PESO_RARIDADE` de `game/encontros.ts`).
+- [x] Pontos por raridade em `quiz/pontuacao.ts` (comum 10, incomum 15, rara 25; mantém o bônus de sequência).
+- [x] Store: perfil, site atual e "partida" (aves vistas e pontos do passeio atual). Persistência opcional com try/catch.
+- [x] `npm run build`.
 
 ### Fase 2 — Entrada: site, perfil e menu
 Ler: `docs/frontend.md` §2, §3 e §4.
@@ -120,3 +120,4 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | Data | Fase | O que foi feito | Commit |
 |---|---|---|---|
 | 30/11/2026 | 0 | Histórias formatadas, roadmap criado, docs atualizados para a v2 | — (sem commit ainda) |
+| 30/11/2026 | 1 | Tipos v2, `sites.ts` (3 sites, 7 pontos do Refúgio), `avesDoPonto` + `sortearAveDoPonto`, `PONTOS_RARIDADE`, store com perfil/site/partida (perfil e site no `localStorage`; público define a dificuldade) | `feat: dados e estado da v2` |
