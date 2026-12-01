@@ -407,7 +407,7 @@ function MapaPasseio({
       for (let i = 0; i < 18 && aguas.length > 0; i++) {
         const ciclo = (tempo / 1000 + i * 0.53) / 1.7;
         const vida = ciclo % 1;
-        const tile = aguas[(i * 7919 + Math.floor(ciclo) * 131) % aguas.length];
+        const tile = aguas[(((i * 7919 + Math.floor(ciclo) * 131) % aguas.length) + aguas.length) % aguas.length];
         const gx = (tile.x + 0.2 + ((i * 37) % 60) / 100) * t - cam.x;
         const gy = (tile.y + 0.2 + ((i * 53) % 60) / 100) * t - cam.y;
         const a = Math.sin(Math.PI * vida);
@@ -488,7 +488,8 @@ function MapaPasseio({
     }
 
     function quadro(agora: number) {
-      const dt = Math.min(agora - ultimo, 50);
+      // O carimbo do rAF pode vir antes do performance.now() do início: nunca deixa o dt negativo.
+      const dt = Math.max(0, Math.min(agora - ultimo, 50));
       ultimo = agora;
       tempo += dt;
       atualizar(estado, dt);

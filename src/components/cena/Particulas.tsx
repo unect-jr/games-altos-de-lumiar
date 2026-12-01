@@ -125,7 +125,7 @@ export function Particulas({ polen = 26, folhas = 6, rajada = 0, className = "" 
 
     function quadro(agora: number) {
       if (!ctx) return;
-      const dt = Math.min((agora - ultimo) / 1000, 0.05);
+      const dt = Math.max(0, Math.min((agora - ultimo) / 1000, 0.05));
       ultimo = agora;
       tempo += dt;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
