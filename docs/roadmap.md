@@ -95,10 +95,10 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 - [x] `npm run build`.
 
 ### Fase 7 — Polimento, demo e deploy
-- [ ] Revisar animações, estados de erro de áudio/imagem, acessibilidade e textos.
-- [ ] `npm run build` + `npm run lint` sem erros; atualizar `docs/frontend.md` §12 se algo mudar.
-- [ ] Roteiro curto da demo (5 min) no fim deste arquivo.
-- [ ] Deploy na Vercel.
+- [x] Revisar animações, estados de erro de áudio/imagem, acessibilidade e textos.
+- [x] `npm run build` + `npm run lint` sem erros; atualizar `docs/frontend.md` §12 se algo mudar.
+- [x] Roteiro curto da demo (5 min) no fim deste arquivo.
+- [ ] Deploy na Vercel. (`vercel.json` pronto; falta conectar o repositório na Vercel.)
 
 ### Fase 8 — Identidade do cliente *(só se chegarem os arquivos)*
 - [ ] Aplicar logo, cores, fontes e peças do jogo atual do cliente (botões, placas, tábuas) a partir de `public/marca/`.
@@ -126,3 +126,14 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 4 | Mascote desenhado direto no Canvas (`sprites.ts`): 4 direções, caminhada em 4 quadros, respiração e piscada parado; `game/mascote.ts` com poses que se misturam suavemente (subir na plataforma, sentar num tronquinho, agachar no deck, binóculo via `definirPose(anim, pose, true)` para a fase 5); ao parar num ponto o mascote se vira para a estrutura/água (`estruturaDoPonto` em `tiles.ts`) | `feat: mascote animado` |
 | 30/11/2026 | 5 | `sortearEncontro` em `game/encontros.ts` (chance 80% comedouro/bebedouro, 50% demais; garantia após 2 paradas sem ave; não repete a última ave do ponto; um sorteio por parada); balão "!" no Canvas com pop; painel Binóculo / Deixar voar; pose de binóculo + vinheta SVG de binóculo (650 ms); `EncounterSheet` com 3 tentativas fixas, `pontosDoPasseio` (raridade + sequência; depois da 1ª, metade da raridade), "A ave voou!" revela foto e nome, card "Você sabia?" + "Continuar passeio"; partida iniciada ao entrar no Passeio, acertos vão para `registrarNaPartida` e o placar usa os pontos da partida | `feat: avistamento, binóculo e identificação` |
 | 30/11/2026 | 6 | `avesDoSite`; Álbum só com as aves do site, selo de raridade (estrelas + rótulo) em cada casa; `game/conquistas.ts` (6 conquistas: primeira ave, 3 pontos, rara, 5 aves, aves da água, todos os pontos) conferidas no reducer, toast "Conquista: …" no mapa; botão "Encerrar" → `ResumoPasseio` (aves, pontos visitados, pontos, conquistas) com "Ver ranking" / "Passear de novo"; `recorde` (melhor passeio, em memória) entra no ranking; `data/rankingDemo.ts` com 7 apelidos fictícios, ordenado por aves e pontos, aviso de demonstração | `feat: álbum do site, conquistas, resumo e ranking` |
+| 30/11/2026 | 7 | Revisão: build e lint limpos; fallbacks de imagem/áudio, `MotionConfig reducedMotion`, `lang`/`title`/ícone já ok; `vercel.json` (rewrite da SPA); roteiro da demo. Deploy pendente (conectar o repo na Vercel) | `chore: polimento e preparo do deploy` |
+
+## 8. Roteiro da demo (5 min)
+Antes: tablet carregado, volume ligado, `localStorage` limpo (aba anônima) para começar do zero.
+
+1. **Abertura (30 s)** — "Toque para começar" (libera o som). Explicar: jogo para crianças e famílias, no lodge e em eventos.
+2. **Site e perfil (40 s)** — Mostrar os 3 sites; Ninho e Recanto "Em breve"; entrar no **Refúgio das Aves**. Apelido opcional, escolher **Criança**. Comentar: nada sai do aparelho, sem login.
+3. **Passeio (2 min)** — Tocar no **Comedouro da Sede** (o mascote vai sozinho pela trilha; maior chance de ave). Balão "!" → **Binóculo** → identificar pela silhueta, ouvir o canto como dica. Errar uma vez de propósito para mostrar o erro gentil; acertar → pontos, foto e "Você sabia?". Ir ao **Deck do Lago** (pose olhando a água) e a um terceiro ponto para ganhar a conquista "3 pontos". Mostrar "Deixar voar" uma vez.
+4. **Fim do passeio (40 s)** — "Encerrar" → resumo (aves, pontos visitados, conquistas) → **Ranking** (de demonstração, apelidos fictícios).
+5. **Álbum e treinos (40 s)** — Álbum do site com raridade (estrelas); Treinos Silhueta e Canto.
+6. **Próximos passos (30 s)** — Mapa real do topógrafo, aves por ponto, identidade e mascote do jogo atual, localização real, web × app (seção 5).

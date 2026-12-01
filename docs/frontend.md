@@ -114,7 +114,7 @@ Objetivo: sensação viva e divertida **sem atrapalhar o jogo**. Só `motion`; *
 A v1 seguiu os marcos 1–9 originais (tag `prototipo-v1`). **A ordem da v2 está em `docs/roadmap.md`**, que também guarda o estado de cada fase.
 
 ## 12. Deploy (Vercel)
-- App estático (SPA). Criar `vercel.json` para o React Router funcionar ao recarregar a página:
+- App estático (SPA). `vercel.json` (já criado na raiz) faz o React Router funcionar ao recarregar a página:
   `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`
 - Build: `npm run build`, saída `dist/`, framework "Vite". Conectar o repositório do GitHub e deploy a cada `push` na `main`.
 - Antes do deploy: `npm run build` e `npm run lint` sem erros; ajustar `<title>`, `lang="pt-BR"` e ícone; percorrer o fluxo completo (site → perfil → passeio → álbum → ranking) e os treinos em um celular/tablet de verdade (som incluído).
