@@ -32,6 +32,7 @@ import { atualizarMascote, criarAnimMascote, criarQuadro, definirPose, poseDoPon
 import { desenharBalao, desenharMascote } from "../game/sprites";
 import { estruturaDoPonto, renderizarMapa } from "../game/tiles";
 import { GameShell } from "../layouts/GameShell";
+import { narrar } from "../lib/trilhaSonora";
 import { CONFIG_DIFICULDADE } from "../quiz/montarRodada";
 import { useSessao } from "../store/sessao";
 
@@ -221,6 +222,7 @@ function MapaPasseio({
       cena.balao = true;
       tempoBalao = 0;
       setAvistamento(ave);
+      narrar("aveAvistada");
     }
 
     function redimensionar() {
@@ -540,6 +542,7 @@ export function Passeio() {
     setFim(partida);
     setAviso(null);
     encerrarPartida();
+    narrar("fimPasseio");
   }
 
   function passearDeNovo() {
@@ -556,6 +559,7 @@ export function Passeio() {
       setSequencia(novaSequencia);
       registrarNaPartida(resultado.aveId, resultado.pontos, novaSequencia);
       somarRodada(resultado.pontos, novaSequencia);
+      narrar("acertou");
     } else if (resultado.tipo === "voou") {
       setSequencia(0);
     }
@@ -577,7 +581,10 @@ export function Passeio() {
           texto="Ande pelas trilhas e visite os pontos de observação. Toque no mapa para ir até lá."
           dificuldade={progresso.dificuldade}
           onMudarDificuldade={definirDificuldade}
-          onComecar={() => setEtapa("mapa")}
+          onComecar={() => {
+            setEtapa("mapa");
+            narrar("passeio");
+          }}
           rotuloComecar={pontos > 0 ? "Continuar" : "Começar"}
         />
       ) : (

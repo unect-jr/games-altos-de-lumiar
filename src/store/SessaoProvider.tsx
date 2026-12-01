@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from "rea
 import { siteExiste } from "../data/sites";
 import type { Dificuldade, Perfil } from "../data/types";
 import { definirMudo, unlockAudio } from "../lib/audio";
+import { definirMudoTrilha, iniciarMusica, narrar } from "../lib/trilhaSonora";
 import { SessaoContext, estadoInicial, reduzirSessao, type PersistidoSessao, type Sessao } from "./sessao";
 
 const CHAVE_SOM = "aves:som";
@@ -58,6 +59,7 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   // mantém o player e o localStorage em dia com a escolha de som
   useEffect(() => {
     definirMudo(!somLigado);
+    definirMudoTrilha(!somLigado);
     gravar(CHAVE_SOM, somLigado ? "ligado" : "desligado");
   }, [somLigado]);
 
@@ -71,6 +73,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   const iniciar = useCallback(() => {
     unlockAudio(); // precisa rodar dentro do gesto
+    iniciarMusica();
+    narrar("boasVindas");
     dispatch({ tipo: "iniciar" });
   }, []);
 

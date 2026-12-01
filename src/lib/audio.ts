@@ -70,6 +70,13 @@ function carregar(ctx: AudioContext, src: string): Promise<AudioBuffer> {
   return promessa;
 }
 
+/** Buffer decodificado (com cache), para outros canais como música e narração. */
+export function carregarBuffer(src: string): Promise<AudioBuffer> {
+  const ctx = getAudioContext();
+  if (!ctx) return Promise.reject(new Error("Sem Web Audio"));
+  return carregar(ctx, src);
+}
+
 /** Carrega e decodifica o arquivo antes de precisar dele. Nunca rejeita. */
 export function precarregarAudio(src: string | null): void {
   const ctx = getAudioContext();

@@ -1,6 +1,7 @@
 import { Link, Navigate, useNavigate } from "react-router";
 import { CabecalhoFoto } from "../components/ui/CabecalhoFoto";
 import { GameCard } from "../components/ui/GameCard";
+import { VolumesTrilha } from "../components/ui/VolumesTrilha";
 import { IconBinoculo, IconCrianca, IconEditar, IconLocal, IconTreino } from "../components/ui/icons";
 import { atividades, passeio, treinos } from "../data/jogos";
 import { getSite, siteExiste } from "../data/sites";
@@ -75,6 +76,8 @@ export function Menu() {
             ))}
           </ul>
         </section>
+
+        <VolumesTrilha />
       </main>
 
       <footer className="pb-safe px-safe flex justify-center pt-6">

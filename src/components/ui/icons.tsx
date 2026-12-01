@@ -16,8 +16,10 @@ import {
   Check,
   FlagCheckered,
   MapTrifold,
+  Microphone,
   Medal,
   MusicNotes,
+  MusicNotesSimple,
   PencilSimple,
   SealCheck,
   Smiley,
@@ -142,4 +144,12 @@ export function IconConquista({ className }: IconProps) {
 /** "Encerrar passeio". */
 export function IconEncerrar({ className }: IconProps) {
   return <FlagCheckered {...props(className, "fill")} />;
+}
+
+export function IconMusica({ className }: IconProps) {
+  return <MusicNotesSimple {...props(className, "fill")} />;
+}
+
+export function IconNarracao({ className }: IconProps) {
+  return <Microphone {...props(className, "fill")} />;
 }

@@ -103,6 +103,7 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 ### Fase 8 — Identidade do cliente *(só se chegarem os arquivos)*
 - [ ] Aplicar logo, cores, fontes e peças do jogo atual do cliente (botões, placas, tábuas) a partir de `public/marca/`.
 - [ ] Música de fundo e narração do Peter, com volumes separados e respeitando o "Toque para começar".
+  - [x] Estrutura pronta: `data/marca.ts` (caminhos, hoje `null`), `lib/trilhaSonora.ts` (música em loop, narração por momento, volumes separados, música abaixa durante canto/narração) e controles "Sons" no menu (só aparecem com arquivo). Falta só o cliente enviar os áudios para `public/marca/audio/`.
 
 ## 5. Pendências do cliente (bloqueiam o produto final, não o protótipo)
 - [ ] Mapas do topógrafo dos 3 sites (trilhas, coordenadas e nomes corrigidos com o André).
@@ -127,6 +128,7 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 5 | `sortearEncontro` em `game/encontros.ts` (chance 80% comedouro/bebedouro, 50% demais; garantia após 2 paradas sem ave; não repete a última ave do ponto; um sorteio por parada); balão "!" no Canvas com pop; painel Binóculo / Deixar voar; pose de binóculo + vinheta SVG de binóculo (650 ms); `EncounterSheet` com 3 tentativas fixas, `pontosDoPasseio` (raridade + sequência; depois da 1ª, metade da raridade), "A ave voou!" revela foto e nome, card "Você sabia?" + "Continuar passeio"; partida iniciada ao entrar no Passeio, acertos vão para `registrarNaPartida` e o placar usa os pontos da partida | `feat: avistamento, binóculo e identificação` |
 | 30/11/2026 | 6 | `avesDoSite`; Álbum só com as aves do site, selo de raridade (estrelas + rótulo) em cada casa; `game/conquistas.ts` (6 conquistas: primeira ave, 3 pontos, rara, 5 aves, aves da água, todos os pontos) conferidas no reducer, toast "Conquista: …" no mapa; botão "Encerrar" → `ResumoPasseio` (aves, pontos visitados, pontos, conquistas) com "Ver ranking" / "Passear de novo"; `recorde` (melhor passeio, em memória) entra no ranking; `data/rankingDemo.ts` com 7 apelidos fictícios, ordenado por aves e pontos, aviso de demonstração | `feat: álbum do site, conquistas, resumo e ranking` |
 | 30/11/2026 | 7 | Revisão: build e lint limpos; fallbacks de imagem/áudio, `MotionConfig reducedMotion`, `lang`/`title`/ícone já ok; `vercel.json` (rewrite da SPA); roteiro da demo. Deploy pendente (conectar o repo na Vercel) | `chore: polimento e preparo do deploy` |
+| 30/11/2026 | 8 (parcial) | Sem arquivos do cliente: só a estrutura de áudio. `data/marca.ts` com música e 5 falas do Peter (boas-vindas, passeio, ave avistada, acertou, fim), todas `null`; `lib/trilhaSonora.ts` no mesmo AudioContext (liberado no "Toque para começar"), volumes em `localStorage`, segue o botão de som; falas ligadas no Provider e no Passeio; `VolumesTrilha` no menu | `feat: estrutura de música e narração` |
 
 ## 8. Roteiro da demo (5 min)
 Antes: tablet carregado, volume ligado, `localStorage` limpo (aba anônima) para começar do zero.
