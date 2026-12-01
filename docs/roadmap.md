@@ -115,6 +115,15 @@ Referência: https://quizpassarinheiro.pages.dev (só como referência; arte e �
 - [x] Identificação: entrada com mola, revelação com raios de luz e "tchan".
 - [ ] Trocar o provisório pela arte do cliente (Peter, Araçarinho, menino/menina, vale, placas, aves), música e falas, quando chegarem.
 
+### Fase 10 — Arte própria cartoon (pedido do Nuno: "tudo muito feio")
+Arte nossa em SVG (contorno grosso, sombreado em 2 tons, brilho), em `public/arte/`. Troca fácil quando a arte do cliente chegar.
+- [x] Bug: mapa escuro e sem mascote no começo (dt negativo no 1º quadro quebrava o loop do Canvas).
+- [x] Passeio: sprites do mapa (`public/arte/mapa/`: 3 árvores, 2 moitas, pedra, sede, plataforma, comedouro, bebedouro, hide, marcador) carregados por `game/arte.ts`; chão orgânico em `tiles.ts` (trilha contínua, lago/rio com areia e contorno, vitórias-régias, campo, jardim, ponte e deck de tábuas); objetos ordenados pela base.
+- [x] Mascote com contorno de adesivo, cabeça e olhos maiores, roupa laranja (contraste com a grama).
+- [ ] HUD do Passeio, botões, placas e painéis de madeira com a mesma linguagem.
+- [ ] Telas de entrada (início, sites, perfil, menu) com ilustrações.
+- [ ] Quiz (identificação), álbum e ranking.
+
 ## 5. Pendências do cliente (bloqueiam o produto final, não o protótipo)
 - [ ] Mapas do topógrafo dos 3 sites (trilhas, coordenadas e nomes corrigidos com o André).
 - [ ] Lista de aves por ponto de observação e raridade de cada uma (HU 11/12).
@@ -140,6 +149,7 @@ Referência: https://quizpassarinheiro.pages.dev (só como referência; arte e �
 | 30/11/2026 | 7 | Revisão: build e lint limpos; fallbacks de imagem/áudio, `MotionConfig reducedMotion`, `lang`/`title`/ícone já ok; `vercel.json` (rewrite da SPA); roteiro da demo. Deploy pendente (conectar o repo na Vercel) | `chore: polimento e preparo do deploy` |
 | 30/11/2026 | 8 (parcial) | Sem arquivos do cliente: só a estrutura de áudio. `data/marca.ts` com música e 5 falas do Peter (boas-vindas, passeio, ave avistada, acertou, fim), todas `null`; `lib/trilhaSonora.ts` no mesmo AudioContext (liberado no "Toque para começar"), volumes em `localStorage`, segue o botão de som; falas ligadas no Provider e no Passeio; `VolumesTrilha` no menu | `feat: estrutura de música e narração` |
 | 30/11/2026 | 9 | Visual cinematográfico no estilo do jogo do Peter, todo provisório em código: cenário em camadas, partículas, cortina de folhas, abertura com passarinho, narrador com balão, Passeio com câmera de cinema e ave chegando voando, revelação no acerto, sons sintetizados | `feat: visual cinematográfico` |
+| 30/11/2026 | 10 (parcial) | Bug do mapa escuro corrigido; mapa ilustrado com sprites SVG próprios e chão orgânico; mascote com contorno cartoon | `feat: mapa ilustrado e mascote cartoon` |
 
 ## 8. Roteiro da demo (5 min)
 Antes: tablet carregado, volume ligado, `localStorage` limpo (aba anônima) para começar do zero.

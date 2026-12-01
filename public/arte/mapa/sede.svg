@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="340" viewBox="0 0 440 340">
+  <defs><clipPath id="telhado"><path d="M14 190 L76 50 L364 50 L426 190Z"/></clipPath></defs>
+  <ellipse cx="220" cy="316" rx="212" ry="22" fill="#0e2619" opacity=".28"/>
+  <g stroke="#1f2a22" stroke-width="6" stroke-linejoin="round">
+    <rect x="44" y="160" width="352" height="146" rx="6" fill="#fdf8ec"/>
+    <rect x="44" y="276" width="352" height="30" fill="#8a5a3b"/>
+  </g>
+  <rect x="318" y="163" width="75" height="112" fill="#eadcbc"/>
+  <g stroke="#8a5a3b" stroke-width="9"><path d="M120 190 V276 M320 190 V276"/></g>
+  <g fill="none" stroke="#64402a" stroke-width="4"><path d="M48 288 H392 M48 298 H392"/></g>
+  <path d="M290 6 h40 v70 h-40Z" fill="#a3aba7" stroke="#1f2a22" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="284" y="0" width="52" height="14" rx="4" fill="#737e7a" stroke="#1f2a22" stroke-width="6"/>
+  <path d="M14 190 L76 50 L364 50 L426 190Z" fill="#c8643b" stroke="#1f2a22" stroke-width="7" stroke-linejoin="round"/>
+  <g clip-path="url(#telhado)">
+    <rect x="0" y="50" width="440" height="22" fill="#e0855c"/>
+    <rect x="0" y="162" width="440" height="30" fill="#9e4a2a"/>
+    <g fill="none" stroke="#9e4a2a" stroke-width="5"><path d="M0 86 H440 M0 120 H440 M0 152 H440"/></g>
+    <g fill="none" stroke="#9e4a2a" stroke-width="4">
+      <path d="M120 72 v14 M200 72 v14 M280 72 v14 M80 104 v16 M160 104 v16 M240 104 v16 M320 104 v16 M120 136 v16 M200 136 v16 M280 136 v16 M360 136 v16"/>
+    </g>
+    <path d="M300 50 L426 190 L440 190 L440 50Z" fill="#9e4a2a" opacity=".45"/>
+  </g>
+  <path d="M14 190 L76 50 L364 50 L426 190Z" fill="none" stroke="#1f2a22" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M90 64 H200" stroke="#f3a882" stroke-width="7" stroke-linecap="round"/>
+  <g stroke="#1f2a22" stroke-width="5" stroke-linejoin="round">
+    <rect x="60" y="204" width="48" height="56" rx="6" fill="#24603f"/>
+    <rect x="68" y="210" width="32" height="44" rx="4" fill="#6c8fd6"/>
+    <rect x="332" y="204" width="48" height="56" rx="6" fill="#24603f"/>
+    <rect x="340" y="210" width="32" height="44" rx="4" fill="#6c8fd6"/>
+    <rect x="138" y="200" width="56" height="50" rx="6" fill="#6c8fd6"/>
+    <rect x="246" y="200" width="56" height="50" rx="6" fill="#6c8fd6"/>
+    <path d="M196 306 V232 Q196 204 220 204 Q244 204 244 232 V306Z" fill="#64402a"/>
+  </g>
+  <g fill="none" stroke="#1f2a22" stroke-width="4"><path d="M84 210 v44 M68 232 h32 M356 210 v44 M340 232 h32 M166 200 v50 M138 225 h56 M274 200 v50 M246 225 h56"/></g>
+  <g fill="none" stroke="#dbe6ff" stroke-width="4" stroke-linecap="round"><path d="M144 208 h10 M252 208 h10 M72 216 h6 M344 216 h6"/></g>
+  <g stroke="#1f2a22" stroke-width="4" stroke-linejoin="round">
+    <rect x="132" y="250" width="68" height="14" rx="4" fill="#8a5a3b"/>
+    <rect x="240" y="250" width="68" height="14" rx="4" fill="#8a5a3b"/>
+  </g>
+  <g stroke="#1f2a22" stroke-width="2.5">
+    <circle cx="144" cy="248" r="7" fill="#c8323b"/><circle cx="160" cy="246" r="7" fill="#f2c718"/><circle cx="176" cy="248" r="7" fill="#e58bbd"/><circle cx="190" cy="246" r="6" fill="#c8323b"/>
+    <circle cx="252" cy="246" r="7" fill="#f2c718"/><circle cx="268" cy="248" r="7" fill="#c8323b"/><circle cx="284" cy="246" r="7" fill="#e58bbd"/><circle cx="298" cy="248" r="6" fill="#f2c718"/>
+  </g>
+  <path d="M220 214 v88" stroke="#4a3020" stroke-width="3"/>
+  <circle cx="232" cy="262" r="5" fill="#f2c718" stroke="#1f2a22" stroke-width="2.5"/>
+  <rect x="178" y="304" width="84" height="16" rx="5" fill="#a3aba7" stroke="#1f2a22" stroke-width="5"/>
+  <rect x="186" y="168" width="68" height="24" rx="6" fill="#8a5a3b" stroke="#1f2a22" stroke-width="4"/>
+  <g fill="#fdf8ec"><circle cx="202" cy="180" r="5"/><circle cx="220" cy="180" r="5"/><circle cx="238" cy="180" r="5"/></g>
+</svg>

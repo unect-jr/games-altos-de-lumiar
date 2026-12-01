@@ -24,7 +24,7 @@ export type Corpo = {
 
 const CORPO: Record<PoseMascote, Omit<Corpo, "bracos">> = {
   normal: { perna: 8, abertura: 0, toco: 0, elevacao: 0, inclinar: 0 },
-  subir: { perna: 8, abertura: 0, toco: 0, elevacao: 0.32, inclinar: 0 },
+  subir: { perna: 8, abertura: 0, toco: 0, elevacao: 0.66, inclinar: 0 },
   sentar: { perna: 3.5, abertura: 1.2, toco: 1, elevacao: 0, inclinar: 0 },
   agachar: { perna: 4.5, abertura: 2.4, toco: 0, elevacao: 0, inclinar: 0.14 },
 };

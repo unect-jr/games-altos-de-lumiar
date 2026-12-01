@@ -89,8 +89,12 @@ function chapeu(ctx: Ctx, p: Paleta, cabecaY: number, lado: boolean) {
 }
 
 function olho(ctx: Ctx, p: Paleta, x: number, y: number, piscando: boolean) {
-  if (piscando) membro(ctx, x - 1, y, x + 1, y, 0.7, p.tinta);
-  else elipse(ctx, x, y, 1, 1.1, p.tinta);
+  if (piscando) {
+    membro(ctx, x - 1.2, y, x + 1.2, y, 0.8, p.tinta);
+    return;
+  }
+  elipse(ctx, x, y, 1.35, 1.6, p.tinta);
+  elipse(ctx, x + 0.45, y - 0.6, 0.5, 0.5, p.creme50);
 }
 
 function bochecha(ctx: Ctx, p: Paleta, x: number, y: number) {
@@ -100,11 +104,8 @@ function bochecha(ctx: Ctx, p: Paleta, x: number, y: number) {
   ctx.restore();
 }
 
-/**
- * Desenha o mascote com os pés em (x, y) px do canvas, para um tile de `t` px.
- * A elevação da plataforma já deve vir somada em `y` por quem chama.
- */
-export function desenharMascote(
+/** Corpo do mascote com os pés em (x, y), sem contorno nem sombra. */
+function desenharCorpo(
   ctx: Ctx,
   p: Paleta,
   t: number,
@@ -121,9 +122,6 @@ export function desenharMascote(
   ctx.scale(t / 32, t / 32);
   if (direcao === "direita") ctx.scale(-1, 1);
 
-  // Sombra no chão (encolhe um pouco quando o corpo sobe no passo).
-  elipse(ctx, 0, -0.4, (lado ? 8 : 9) - q.sobe * 0.6, 2.4, p.sombra);
-
   const quadrilY = -1 - q.perna;
   toco(ctx, p, q, quadrilY + 1, lado);
   pernas(ctx, p, q, vista, quadrilY);
@@ -139,14 +137,14 @@ export function desenharMascote(
   const peitoY = topoTronco + 8;
 
   if (lado) {
-    retangulo(ctx, 3, topoTronco + 1.5, 5, 10, 2.5, p.terracota); // mochila
-    retangulo(ctx, -6, topoTronco, 12, baseTronco - topoTronco, 5, p.folha600);
+    retangulo(ctx, 3, topoTronco + 1.5, 5, 10, 2.5, p.hortensia); // mochila
+    retangulo(ctx, -6, topoTronco, 12, baseTronco - topoTronco, 5, p.sabia);
     membro(ctx, 1.5, topoTronco + 1, -3.5, peitoY - 1, 0.8, p.tinta); // alça do binóculo
   } else {
-    retangulo(ctx, -8, topoTronco, 16, baseTronco - topoTronco, 5, p.folha600);
+    retangulo(ctx, -8, topoTronco, 16, baseTronco - topoTronco, 5, p.sabia);
     if (vista === "costas") {
-      retangulo(ctx, -5.5, topoTronco + 1.5, 11, 10, 3, p.terracota);
-      retangulo(ctx, -4, topoTronco + 6, 8, 3.5, 1.5, p.terracotaEscura);
+      retangulo(ctx, -5.5, topoTronco + 1.5, 11, 10, 3, p.hortensia);
+      retangulo(ctx, -4, topoTronco + 6, 8, 3.5, 1.5, p.mata700);
     } else {
       const alcaY = misturar(peitoY - 1.5, cabecaY + 3, q.bracos);
       membro(ctx, -5.5, topoTronco + 1, 0, alcaY, 0.8, p.tinta);
@@ -169,18 +167,18 @@ export function desenharMascote(
       const erguidoY = lado ? binoY + 1.5 : cabecaY + 2.2;
       const maoX = misturar(descidoX, erguidoX, q.bracos);
       const maoY = misturar(descidoY, erguidoY, q.bracos);
-      membro(ctx, ombroX, ombroY, maoX, maoY, 4, p.folha700);
+      membro(ctx, ombroX, ombroY, maoX, maoY, 4, p.terracota);
       elipse(ctx, maoX, maoY, 1.7, 1.7, p.pele);
     }
   };
 
   if (vista === "costas") {
     desenharBracos();
-    elipse(ctx, 0, cabecaY, 6.5, 6.5, p.madeiraEscura);
+    elipse(ctx, 0, cabecaY, 7.4, 7.2, p.madeiraEscura);
     chapeu(ctx, p, cabecaY, false);
   } else {
     if (!erguido) binoculoDeFrente(ctx, p, binoX, binoY);
-    elipse(ctx, 0, cabecaY, 6.5, 6.5, p.pele);
+    elipse(ctx, 0, cabecaY, 7.4, 7.2, p.pele);
     if (lado) {
       // Cabelo na nuca, olho, nariz e bochecha.
       ctx.fillStyle = p.madeiraEscura;
@@ -244,4 +242,67 @@ export function desenharBalao(ctx: CanvasRenderingContext2D, p: Paleta, cx: numb
   ctx.arc(0, -t * 0.23, t * 0.05, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+}
+
+let camadaCorpo: HTMLCanvasElement | null = null;
+let camadaContorno: HTMLCanvasElement | null = null;
+
+function camada(canvas: HTMLCanvasElement | null, w: number, h: number): HTMLCanvasElement {
+  const c = canvas ?? document.createElement("canvas");
+  if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
+  return c;
+}
+
+/**
+ * Desenha o mascote com os pés em (x, y) px do canvas, para um tile de `t` px.
+ * A elevação da plataforma já deve vir somada em `y` por quem chama.
+ * O corpo é desenhado numa camada à parte e ganha um contorno escuro em volta
+ * de tudo (cara de adesivo/cartoon), como os sprites do mapa.
+ */
+export function desenharMascote(
+  ctx: Ctx,
+  p: Paleta,
+  t: number,
+  x: number,
+  y: number,
+  direcao: Direcao,
+  q: QuadroMascote,
+) {
+  const lado = direcao === "esquerda" || direcao === "direita";
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(t / 32, t / 32);
+  // Sombra no chão (encolhe um pouco quando o corpo sobe no passo).
+  elipse(ctx, 0, -0.4, (lado ? 9 : 10) - q.sobe * 0.6, 2.8, p.sombra);
+  ctx.restore();
+
+  const larg = Math.ceil(t * 1.6);
+  const alt = Math.ceil(t * 1.7);
+  const pe = Math.round(alt - t * 0.15);
+  camadaCorpo = camada(camadaCorpo, larg, alt);
+  camadaContorno = camada(camadaContorno, larg, alt);
+  const corpo = camadaCorpo.getContext("2d");
+  const contorno = camadaContorno.getContext("2d");
+  if (!corpo || !contorno) return;
+  corpo.setTransform(1, 0, 0, 1, 0, 0);
+  corpo.clearRect(0, 0, larg, alt);
+  desenharCorpo(corpo, p, t, larg / 2, pe, direcao, q);
+
+  // Silhueta escura do corpo, carimbada em volta para virar contorno.
+  contorno.globalCompositeOperation = "copy";
+  contorno.drawImage(camadaCorpo, 0, 0);
+  contorno.globalCompositeOperation = "source-in";
+  contorno.fillStyle = p.tinta;
+  contorno.fillRect(0, 0, larg, alt);
+  contorno.globalCompositeOperation = "source-over";
+
+  const e = Math.max(1.5, t * 0.045);
+  const ox = Math.round(x - larg / 2);
+  const oy = Math.round(y - pe);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    ctx.drawImage(camadaContorno, ox + Math.cos(a) * e, oy + Math.sin(a) * e);
+  }
+  ctx.drawImage(camadaCorpo, ox, oy);
 }

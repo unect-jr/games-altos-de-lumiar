@@ -29,6 +29,7 @@ import {
 } from "../game/engine";
 import { criarControleEncontros, sortearEncontro, type ControleEncontros } from "../game/encontros";
 import { codigoEm, MAPA_ALTURA, MAPA_LARGURA, podeAndar, tileEm } from "../game/map";
+import { carregarArte } from "../game/arte";
 import { lerPaleta } from "../game/paleta";
 import { atualizarMascote, criarAnimMascote, criarQuadro, definirPose, poseDoPonto, quadroMascote } from "../game/mascote";
 import { desenharBalao, desenharMascote } from "../game/sprites";
@@ -236,6 +237,8 @@ function MapaPasseio({
     let raf = 0;
     let ultimo = 0;
     let ativo = true;
+    /** O mapa só é renderizado com os sprites prontos. */
+    let arteOk = false;
     /** Destino do toque (marquinha no chão até chegar). */
     let alvo: Ponto | null = null;
     /** Dígito do ponto onde o mascote está parado ("" = nenhum). */
@@ -369,7 +372,7 @@ function MapaPasseio({
         vinheta.addColorStop(1, "rgb(14 38 25 / 0.5)");
       }
       const novoT = Math.round(tileCss * dpr);
-      if (novoT !== t || !mapa) {
+      if (arteOk && (novoT !== t || !mapa)) {
         t = novoT;
         mapa = renderizarMapa(paleta, t, tipoDoPonto);
       }
@@ -457,7 +460,7 @@ function MapaPasseio({
         const s = Math.min(tempoBalao / 220, 1);
         const pop = s * (1.25 - 0.25 * s);
         const pulo = Math.sin(tempoBalao / 180) * t * 0.05;
-        desenharBalao(ctx, paleta, baseX, baseY - t * 1.02 + pulo, t, pop);
+        desenharBalao(ctx, paleta, baseX, baseY - t * 1.28 + pulo, t, pop);
       }
 
       // Sombras de nuvens passando devagar pelo mapa.
@@ -555,6 +558,12 @@ function MapaPasseio({
     const observador = new ResizeObserver(redimensionar);
     observador.observe(area);
     redimensionar();
+    void carregarArte().then(() => {
+      if (!ativo) return;
+      arteOk = true;
+      mapa = null;
+      redimensionar();
+    });
 
     canvas.addEventListener("pointerdown", aoTocarMapa);
     window.addEventListener("keydown", aoApertar);
