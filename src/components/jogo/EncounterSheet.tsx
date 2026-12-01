@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { getAve } from "../../data/aves";
+import { ESTRELAS_RARIDADE, ROTULO_RARIDADE } from "../../data/rotulos";
 import type { Ave, Dificuldade } from "../../data/types";
 import { pararAudio, precarregarAudio, tocarAudio } from "../../lib/audio";
-import { CONFIG_DIFICULDADE, montarPergunta } from "../../quiz/montarRodada";
-import { PONTOS_SEGUNDA_TENTATIVA, pontosDoAcerto } from "../../quiz/pontuacao";
+import { montarPergunta } from "../../quiz/montarRodada";
+import { pontosDoPasseio, TENTATIVAS_PASSEIO } from "../../quiz/pontuacao";
 import { useSessao } from "../../store/sessao";
 import { AnswerButton, type EstadoOpcao } from "../ui/AnswerButton";
 import { Button } from "../ui/Button";
-import { IconAvancar, IconNova } from "../ui/icons";
+import { IconAvancar, IconEstrela, IconNova } from "../ui/icons";
 import { Toast } from "../ui/Toast";
 import { AudioButton } from "./AudioButton";
-import { BirdCard } from "./BirdCard";
 import { Confetti } from "./Confetti";
 import { SilhouetteStage } from "./SilhouetteStage";
 
 export type ResultadoEncontro =
-  | { tipo: "registrou"; pontos: number; dePrimeira: boolean }
+  | { tipo: "registrou"; aveId: string; pontos: number; dePrimeira: boolean }
   | { tipo: "voou" }
   | { tipo: "deixou-ir" };
 
@@ -35,15 +35,17 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 const ESPERA_CARTAO_MS = 700;
 
 /**
- * Tela de encontro do Passeio, por cima do mapa. Acerto: registra no Álbum + confete.
- * Erro: "A ave voou!" e ela some sem revelar o nome (o mistério continua).
+ * Identificação do Passeio, por cima do mapa: até 3 tentativas em qualquer nível.
+ * Acerto: foto, pontos pela raridade, registro no Álbum + confete.
+ * Três erros: "A ave voou!" e mostra quem era, sem punição.
+ * Depois da resposta: card de curiosidade e "Continuar passeio".
  */
 export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: EncounterSheetProps) {
   const { progresso, descobrir } = useSessao();
   const [pergunta] = useState(() => montarPergunta(ave, dificuldade));
   const [nova] = useState(() => !(ave.id in progresso.descobertas));
   const [fase, setFase] = useState<Fase>("pergunta");
-  const [tentativas, setTentativas] = useState(CONFIG_DIFICULDADE[dificuldade].tentativas);
+  const [tentativas, setTentativas] = useState(TENTATIVAS_PASSEIO);
   const [descartadas, setDescartadas] = useState<string[]>([]);
   const [pontos, setPontos] = useState(0);
   const [mostrarCartao, setMostrarCartao] = useState(false);
@@ -54,7 +56,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
 
   const resultado: ResultadoEncontro =
     fase === "acerto"
-      ? { tipo: "registrou", pontos, dePrimeira: descartadas.length === 0 }
+      ? { tipo: "registrou", aveId: ave.id, pontos, dePrimeira: descartadas.length === 0 }
       : fase === "voou"
         ? { tipo: "voou" }
         : { tipo: "deixou-ir" };
@@ -83,8 +85,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
   function responder(opcaoId: string) {
     if (fase !== "pergunta" || descartadas.includes(opcaoId)) return;
     if (opcaoId === pergunta.respostaId) {
-      const dePrimeira = descartadas.length === 0;
-      const ganhos = dePrimeira ? pontosDoAcerto(sequencia + 1) : PONTOS_SEGUNDA_TENTATIVA;
+      const ganhos = pontosDoPasseio(descartadas.length + 1, sequencia + 1, ave.raridade);
       descobrir([ave.id]);
       if (ave.midia.canto) void tocarAudio(ave.midia.canto); // dentro do gesto
       setPontos(ganhos);
@@ -97,7 +98,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
       setTentativas(tentativas - 1);
       setAviso({ texto: "Quase! Tente de novo.", tipo: "quase", chave: Date.now() });
     } else {
-      pararAudio();
+      if (ave.midia.canto) void tocarAudio(ave.midia.canto); // mostra quem era: ouve o canto
       setFase("voou");
       setAviso({ texto: "A ave voou!", tipo: "info", chave: Date.now() });
     }
@@ -123,8 +124,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
   function estadoDaOpcao(id: string): EstadoOpcao {
     if (descartadas.includes(id)) return "descartada";
     if (fase === "pergunta") return "livre";
-    // no voo, a certa NÃO é marcada: o mistério continua
-    if (fase === "acerto" && id === pergunta.respostaId) return "certa";
+    if (id === pergunta.respostaId) return "certa";
     return "apagada";
   }
 
@@ -146,14 +146,21 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
       >
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <h2 className="text-subtitulo text-mata-900">
-            {fase === "voou" ? "A ave voou!" : fase === "acerto" ? "Você encontrou!" : "Uma ave apareceu!"}
+            {fase === "voou" ? "A ave voou!" : fase === "acerto" ? "Você encontrou!" : "Que ave é esta?"}
           </h2>
-          <SilhouetteStage ave={ave} revelada={fase === "acerto"} voou={fase === "voou"} className="min-h-32 flex-1">
+          <SilhouetteStage ave={ave} revelada={fase !== "pergunta"} className="min-h-32 flex-1">
             <AnimatePresence mode="wait">
               {aviso && <Toast key={aviso.chave} mensagem={aviso.texto} tipo={aviso.tipo} />}
             </AnimatePresence>
           </SilhouetteStage>
-          {fase === "pergunta" && <AudioButton src={ave.midia.canto} rotulo="Dica: ouvir o canto" />}
+          {fase === "pergunta" && (
+            <div className="flex flex-wrap items-center gap-3">
+              <AudioButton src={ave.midia.canto} rotulo="Dica: ouvir o canto" />
+              <p className="text-corpo font-semibold text-tinta-suave" aria-live="polite">
+                {tentativas === 1 ? "Última chance!" : `Você tem ${tentativas} chances`}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="flex min-h-0 flex-col justify-center pb-1 landscape:w-[45%] landscape:shrink-0">
@@ -166,24 +173,42 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
                 transition={{ duration: 0.3, ease: EASE }}
                 className="flex min-h-0 flex-col gap-3"
               >
-                {fase === "acerto" ? (
-                  <BirdCard
-                    ave={ave}
-                    chamada="Registrada no Álbum:"
-                    className="min-h-0 overflow-y-auto [touch-action:pan-y]"
-                  >
-                    {nova && (
-                      <span className="inline-flex items-center gap-2 rounded-full bg-canario px-4 py-2 font-titulo text-botao font-semibold text-mata-950">
-                        <IconNova className="size-6" /> Nova!
+                <article className="rounded-cartao bg-creme-50 p-4 shadow-cartao">
+                  <p className="text-corpo font-semibold text-tinta-suave">
+                    {fase === "acerto" ? `Registrada no Álbum! +${pontos} pontos` : "Era esta ave:"}
+                  </p>
+                  <h3 className="text-titulo text-mata-900">{ave.nomePopular}</h3>
+                  <p className="text-corpo text-tinta-suave italic">{ave.nomeCientifico}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span
+                      aria-label={`Ave ${ROTULO_RARIDADE[ave.raridade].toLowerCase()}`}
+                      className="inline-flex items-center gap-1 rounded-full bg-creme-100 px-3 py-1 font-titulo text-corpo font-semibold text-mata-900"
+                    >
+                      {Array.from({ length: ESTRELAS_RARIDADE[ave.raridade] }, (_, i) => (
+                        <IconEstrela key={i} className="size-5 text-canario" />
+                      ))}
+                      {ROTULO_RARIDADE[ave.raridade]}
+                    </span>
+                    {fase === "acerto" && nova && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-canario px-3 py-1 font-titulo text-corpo font-semibold text-mata-950">
+                        <IconNova className="size-5" /> Nova!
                       </span>
                     )}
                     {ave.midia.canto && <AudioButton src={ave.midia.canto} />}
-                  </BirdCard>
-                ) : (
-                  <p className="rounded-cartao bg-creme-50 p-5 text-corpo text-tinta shadow-cartao">
-                    Ela pode aparecer de novo. Continue procurando!
-                  </p>
-                )}
+                  </div>
+                </article>
+                <motion.article
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.2, ease: EASE }}
+                  className="min-h-0 overflow-y-auto rounded-cartao border-4 border-canario bg-creme-50 p-4 shadow-cartao [touch-action:pan-y]"
+                >
+                  <h3 className="font-titulo text-botao font-semibold text-mata-900">Você sabia?</h3>
+                  <p className="mt-1 text-corpo text-tinta">{ave.curiosidade}</p>
+                  {fase === "voou" && (
+                    <p className="mt-2 text-corpo text-tinta-suave">Ela pode aparecer de novo. Continue procurando!</p>
+                  )}
+                </motion.article>
                 <Button ref={continuarRef} onClick={terminar} className="w-full">
                   Continuar passeio <IconAvancar className="size-7" />
                 </Button>

@@ -80,12 +80,12 @@ Ler: `docs/frontend.md` §5 (Mascote).
 
 ### Fase 5 — Avistamento, binóculo e identificação
 Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
-- [ ] Ao chegar num ponto: chance de ave (maior no comedouro/bebedouro; garantia após 2 pontos sem ave). Balão "!" sobre o mascote.
-- [ ] Botões grandes: **Binóculo** e **Deixar voar**. Binóculo → pose + vinheta circular de binóculo → abre a identificação.
-- [ ] `EncounterSheet`: até 3 tentativas fixas, canto como dica, foto ao acertar, pontos por raridade. Errar 3 vezes: "A ave voou!" e mostra quem era (gentil).
-- [ ] **Card de curiosidade** depois da resposta, com botão "Continuar passeio".
-- [ ] Registrar no álbum (com o site) e na partida. Não repetir a mesma ave no mesmo ponto em seguida.
-- [ ] `npm run build`.
+- [x] Ao chegar num ponto: chance de ave (maior no comedouro/bebedouro; garantia após 2 pontos sem ave). Balão "!" sobre o mascote.
+- [x] Botões grandes: **Binóculo** e **Deixar voar**. Binóculo → pose + vinheta circular de binóculo → abre a identificação.
+- [x] `EncounterSheet`: até 3 tentativas fixas, canto como dica, foto ao acertar, pontos por raridade. Errar 3 vezes: "A ave voou!" e mostra quem era (gentil).
+- [x] **Card de curiosidade** depois da resposta, com botão "Continuar passeio".
+- [x] Registrar no álbum (com o site) e na partida. Não repetir a mesma ave no mesmo ponto em seguida.
+- [x] `npm run build`.
 
 ### Fase 6 — Álbum, conquistas, ranking e fim do passeio
 - [ ] Álbum mostra as aves do site, destacando as identificadas e a raridade.
@@ -124,3 +124,4 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 2 | Rotas `/sites`, `/perfil`, `/menu`, `/ranking` (placeholder até a fase 6); `Inicio` só com "Toque para começar" → `/sites`; `CabecalhoFoto` e `FotoFundo` reaproveitáveis; `Site.foto` (só o Refúgio tem foto); menu com Passeio em destaque, Álbum/Ranking e Treinos; voltar dos jogos leva ao `/menu` | `feat: entrada da v2 (site, perfil e menu)` |
 | 30/11/2026 | 3 | Mapa novo 24×16 (só trilha/ponte/início/pontos andáveis); rio, ponte, pedra, mata e desenho por tipo de ponto (plataforma no tile; comedouro, bebedouro e hide no tile vizinho; deck até a água) com bandeirinha; encontros por tile removidos; `game/caminho.ts` (BFS) + `irPara` no engine: toque/clique leva o mascote pela trilha, com marquinha do destino; plaquinha com o nome ao parar num ponto (registra `visitarPonto`); balão "!" guardado em `sprites.ts` para a fase 5 | `feat: mapa do site com trilhas e pontos` |
 | 30/11/2026 | 4 | Mascote desenhado direto no Canvas (`sprites.ts`): 4 direções, caminhada em 4 quadros, respiração e piscada parado; `game/mascote.ts` com poses que se misturam suavemente (subir na plataforma, sentar num tronquinho, agachar no deck, binóculo via `definirPose(anim, pose, true)` para a fase 5); ao parar num ponto o mascote se vira para a estrutura/água (`estruturaDoPonto` em `tiles.ts`) | `feat: mascote animado` |
+| 30/11/2026 | 5 | `sortearEncontro` em `game/encontros.ts` (chance 80% comedouro/bebedouro, 50% demais; garantia após 2 paradas sem ave; não repete a última ave do ponto; um sorteio por parada); balão "!" no Canvas com pop; painel Binóculo / Deixar voar; pose de binóculo + vinheta SVG de binóculo (650 ms); `EncounterSheet` com 3 tentativas fixas, `pontosDoPasseio` (raridade + sequência; depois da 1ª, metade da raridade), "A ave voou!" revela foto e nome, card "Você sabia?" + "Continuar passeio"; partida iniciada ao entrar no Passeio, acertos vão para `registrarNaPartida` e o placar usa os pontos da partida | `feat: avistamento, binóculo e identificação` |

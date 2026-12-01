@@ -161,3 +161,14 @@ export function reduzirRodada(estado: EstadoRodada, acao: AcaoRodada): EstadoRod
 export function avesAcertadas(estado: EstadoRodada): string[] {
   return estado.resultados.filter((r) => r.acertou).map((r) => r.aveId);
 }
+
+/** Tentativas da identificação no Passeio, em qualquer nível. */
+export const TENTATIVAS_PASSEIO = 3;
+
+/**
+ * Pontos do acerto no Passeio. De primeira: raridade + bônus de sequência
+ * (`sequencia` inclui o acerto atual). Depois: metade da raridade, sem bônus.
+ */
+export function pontosDoPasseio(tentativa: number, sequencia: number, raridade: Raridade): number {
+  return tentativa === 1 ? pontosDoAcerto(sequencia, raridade) : Math.ceil(PONTOS_RARIDADE[raridade] / 2);
+}

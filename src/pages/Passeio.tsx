@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { DPad } from "../components/jogo/DPad";
 import { EncounterSheet, type ResultadoEncontro } from "../components/jogo/EncounterSheet";
 import { LevelIntro } from "../components/jogo/LevelIntro";
-import { IconAlbum, IconPasseio } from "../components/ui/icons";
+import { Button } from "../components/ui/Button";
+import { IconAlbum, IconBinoculo, IconPasseio } from "../components/ui/icons";
 import { aves } from "../data/aves";
 import { getSite, pontoPorCodigo, SITE_PADRAO } from "../data/sites";
 import type { Ave, Dificuldade, PontoObservacao, Site } from "../data/types";
@@ -21,10 +22,11 @@ import {
   type EstadoPasseio,
   type Ponto,
 } from "../game/engine";
+import { criarControleEncontros, sortearEncontro, type ControleEncontros } from "../game/encontros";
 import { codigoEm, podeAndar } from "../game/map";
 import { lerPaleta } from "../game/paleta";
 import { atualizarMascote, criarAnimMascote, criarQuadro, definirPose, poseDoPonto, quadroMascote } from "../game/mascote";
-import { desenharMascote } from "../game/sprites";
+import { desenharBalao, desenharMascote } from "../game/sprites";
 import { estruturaDoPonto, renderizarMapa } from "../game/tiles";
 import { GameShell } from "../layouts/GameShell";
 import { CONFIG_DIFICULDADE } from "../quiz/montarRodada";
@@ -33,6 +35,17 @@ import { useSessao } from "../store/sessao";
 /** Tile base (px CSS) e quantos tiles cabem, no mínimo, no lado menor da tela. */
 const TILE_BASE = 32;
 const TILES_VISIVEIS = 10;
+/** Duração da vinheta do binóculo antes de abrir a identificação. */
+const BINOCULO_MS = 650;
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Ponte entre o React e o loop do Canvas (lido a cada quadro). */
+type Cena = {
+  /** Balão "!" sobre o mascote. */
+  balao: boolean;
+  /** Mascote com o binóculo nos olhos. */
+  binoculo: boolean;
+};
 
 const TECLAS: Record<string, Direcao> = {
   ArrowUp: "cima",
@@ -74,8 +87,43 @@ function destinoDoToque(x: number, y: number): { x: number; y: number } | null {
   return null;
 }
 
+/** Vinheta circular de binóculo que fecha sobre o mapa. */
+function VinhetaBinoculo() {
+  return (
+    <motion.svg
+      aria-hidden
+      viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid slice"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="pointer-events-none absolute inset-0 z-10 size-full"
+    >
+      <defs>
+        <mask id="mascara-binoculo">
+          <rect width="100" height="100" fill="white" />
+          {[38, 62].map((cx) => (
+            <motion.circle
+              key={cx}
+              cx={cx}
+              cy="50"
+              fill="black"
+              initial={{ r: 90 }}
+              animate={{ r: 17 }}
+              transition={{ duration: BINOCULO_MS / 1000, ease: EASE }}
+            />
+          ))}
+        </mask>
+      </defs>
+      <rect width="100" height="100" className="fill-mata-950" mask="url(#mascara-binoculo)" />
+    </motion.svg>
+  );
+}
+
 type MapaPasseioProps = {
   estado: EstadoPasseio;
+  controle: ControleEncontros;
   site: Site;
   dificuldade: Dificuldade;
   sequencia: number;
@@ -83,11 +131,16 @@ type MapaPasseioProps = {
   onTrocarNivel: () => void;
 };
 
-function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTrocarNivel }: MapaPasseioProps) {
+function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResultado, onTrocarNivel }: MapaPasseioProps) {
   const { progresso, visitarPonto } = useSessao();
   const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [encontro, setEncontro] = useState<{ ave: Ave; chave: number } | null>(null);
+  /** Ave avistada no ponto: balão "!" + Binóculo / Deixar voar. */
+  const [avistamento, setAvistamento] = useState<Ave | null>(null);
+  const [observando, setObservando] = useState(false);
+  const cenaRef = useRef<Cena>({ balao: false, binoculo: false });
+  const binoculoRef = useRef<HTMLButtonElement>(null);
   /** Ponto onde o mascote está parado (mostra a plaquinha). */
   const [pontoAtual, setPontoAtual] = useState<PontoObservacao | null>(null);
   const descobertas = Object.keys(progresso.descobertas).length;
@@ -102,6 +155,7 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
     const anim = criarAnimMascote();
     const quadroAnim = criarQuadro();
     const tipoDoPonto = (codigo: string) => pontoPorCodigo(site, codigo)?.tipo;
+    const cena = cenaRef.current;
 
     // Tudo em pixels do aparelho (já escalado pelo devicePixelRatio).
     let t = TILE_BASE;
@@ -113,6 +167,8 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
     let alvo: Ponto | null = null;
     /** Dígito do ponto onde o mascote está parado ("" = nenhum). */
     let codigoParado = "";
+    /** Tempo (ms) desde que o balão "!" apareceu. */
+    let tempoBalao = 0;
     const pos: Ponto = { x: 0, y: 0 };
     const cam: Ponto = { x: 0, y: 0 };
 
@@ -132,7 +188,22 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       }
       if (!ativo) return;
       setPontoAtual(ponto);
-      if (ponto) visitarPonto(ponto.id);
+      if (!ponto) {
+        controle.sorteadoEm = "";
+        return;
+      }
+      visitarPonto(ponto.id);
+      // Um sorteio por parada (voltar da troca de nível não sorteia de novo).
+      if (controle.sorteadoEm === codigo) return;
+      controle.sorteadoEm = codigo;
+      const ave = sortearEncontro(ponto, controle);
+      if (!ave) return;
+      estado.pausado = true;
+      soltarTudo(estado);
+      alvo = null;
+      cena.balao = true;
+      tempoBalao = 0;
+      setAvistamento(ave);
     }
 
     function redimensionar() {
@@ -174,6 +245,14 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       const baseX = Math.round(pos.x * t - cam.x + t / 2);
       const baseY = Math.round(pos.y * t - cam.y + t * (0.94 - quadroAnim.elevacao));
       desenharMascote(ctx, paleta, t, baseX, baseY, estado.direcao, quadroAnim);
+
+      // Balão "!": surge com um "pop" e fica pulando de leve.
+      if (cena.balao) {
+        const s = Math.min(tempoBalao / 220, 1);
+        const pop = s * (1.25 - 0.25 * s);
+        const pulo = Math.sin(tempoBalao / 180) * t * 0.05;
+        desenharBalao(ctx, paleta, baseX, baseY - t * 1.02 + pulo, t, pop);
+      }
     }
 
     function quadro(agora: number) {
@@ -182,6 +261,8 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       atualizar(estado, dt);
       if (alvo && estado.progresso >= 1 && estado.rota.length === 0) alvo = null;
       conferirPonto();
+      tempoBalao = cena.balao ? tempoBalao + dt : 0;
+      if (anim.binoculo !== cena.binoculo) definirPose(anim, anim.pose, cena.binoculo);
       // O mascote respira e pisca parado, então redesenha todo quadro.
       atualizarMascote(anim, dt, estado.progresso < 1);
       desenhar();
@@ -259,11 +340,39 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       soltarTudo(estado);
       retomar(estado);
     };
-  }, [estado, site, visitarPonto]);
+  }, [estado, controle, site, visitarPonto]);
+
+  useEffect(() => {
+    if (avistamento && !observando) binoculoRef.current?.focus();
+  }, [avistamento, observando]);
+
+  // Binóculo: a vinheta fecha e, em seguida, abre a identificação.
+  useEffect(() => {
+    if (!observando || !avistamento) return;
+    const timer = window.setTimeout(() => {
+      setObservando(false);
+      setEncontro({ ave: avistamento, chave: Date.now() });
+    }, BINOCULO_MS);
+    return () => window.clearTimeout(timer);
+  }, [observando, avistamento]);
+
+  function usarBinoculo() {
+    cenaRef.current.balao = false;
+    cenaRef.current.binoculo = true;
+    setObservando(true);
+  }
+
+  /** Fim do avistamento: o mascote abaixa o binóculo e pode andar de novo. */
+  function liberar() {
+    cenaRef.current.balao = false;
+    cenaRef.current.binoculo = false;
+    setAvistamento(null);
+    retomar(estado);
+  }
 
   function fecharEncontro(resultado: ResultadoEncontro) {
     setEncontro(null);
-    retomar(estado);
+    liberar();
     onResultado(resultado);
   }
 
@@ -277,7 +386,7 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       />
 
       <AnimatePresence>
-        {pontoAtual && !encontro && (
+        {pontoAtual && !encontro && !observando && (
           <motion.div
             key={pontoAtual.id}
             role="status"
@@ -292,6 +401,8 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
         )}
       </AnimatePresence>
 
+      <AnimatePresence>{observando && <VinhetaBinoculo key="vinheta" />}</AnimatePresence>
+
       {encontro ? (
         <EncounterSheet
           key={encontro.chave}
@@ -300,6 +411,27 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
           sequencia={sequencia}
           onFim={fecharEncontro}
         />
+      ) : avistamento ? (
+        !observando && (
+          <motion.div
+            role="group"
+            aria-label="Uma ave apareceu! Use o binóculo para ver quem é."
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="absolute inset-x-3 bottom-3 mx-auto flex max-w-md flex-col gap-2 rounded-cartao bg-creme-100/95 p-3 shadow-cartao"
+          >
+            <p className="text-center font-titulo text-botao font-semibold text-mata-900">Uma ave apareceu!</p>
+            <div className="flex gap-2">
+              <Button ref={binoculoRef} onClick={usarBinoculo} className="flex-1">
+                <IconBinoculo className="size-7" /> Binóculo
+              </Button>
+              <Button variante="secundario" onClick={liberar} className="flex-1">
+                Deixar voar
+              </Button>
+            </div>
+          </motion.div>
+        )
       ) : (
         <>
           <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
@@ -330,19 +462,26 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
 }
 
 export function Passeio() {
-  const { progresso, siteId, definirDificuldade, somarRodada } = useSessao();
+  const { progresso, siteId, partida, definirDificuldade, somarRodada, iniciarPartida, registrarNaPartida } =
+    useSessao();
   const site = getSite(siteId ?? SITE_PADRAO);
   const [etapa, setEtapa] = useState<"nivel" | "mapa">("nivel");
   // posição e contadores sobrevivem à troca de nível
   const [estado] = useState(criarEstado);
-  const [pontos, setPontos] = useState(0);
+  const [controle] = useState(criarControleEncontros);
   const [sequencia, setSequencia] = useState(0);
+  const pontos = partida?.pontos ?? 0;
+
+  // Passeio novo ao entrar (ou ao trocar de site); "Encerrar passeio" vem na fase 6.
+  useEffect(() => {
+    if (!partida || partida.siteId !== site.id) iniciarPartida();
+  }, [partida, site.id, iniciarPartida]);
 
   function aoResultado(resultado: ResultadoEncontro) {
     if (resultado.tipo === "registrou") {
       const novaSequencia = resultado.dePrimeira ? sequencia + 1 : 0;
-      setPontos((atual) => atual + resultado.pontos);
       setSequencia(novaSequencia);
+      registrarNaPartida(resultado.aveId, resultado.pontos, novaSequencia);
       somarRodada(resultado.pontos, novaSequencia);
     } else if (resultado.tipo === "voou") {
       setSequencia(0);
@@ -364,6 +503,7 @@ export function Passeio() {
       ) : (
         <MapaPasseio
           estado={estado}
+          controle={controle}
           site={site}
           dificuldade={progresso.dificuldade}
           sequencia={sequencia}
