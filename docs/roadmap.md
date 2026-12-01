@@ -88,11 +88,11 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 - [x] `npm run build`.
 
 ### Fase 6 — Álbum, conquistas, ranking e fim do passeio
-- [ ] Álbum mostra as aves do site, destacando as identificadas e a raridade.
-- [ ] Conquistas simples (ex.: primeira ave, 3 pontos visitados, primeira rara, todas as aves de água). Toast ao ganhar.
-- [ ] Botão "Encerrar passeio" → resumo (aves vistas, pontos, conquistas).
-- [ ] **Ranking local**: `data/rankingDemo.ts` com 6 a 8 apelidos fictícios + o jogador, ordenado por aves identificadas e pontos. Aviso discreto: "Ranking de demonstração".
-- [ ] `npm run build`.
+- [x] Álbum mostra as aves do site, destacando as identificadas e a raridade.
+- [x] Conquistas simples (ex.: primeira ave, 3 pontos visitados, primeira rara, todas as aves de água). Toast ao ganhar.
+- [x] Botão "Encerrar passeio" → resumo (aves vistas, pontos, conquistas).
+- [x] **Ranking local**: `data/rankingDemo.ts` com 6 a 8 apelidos fictícios + o jogador, ordenado por aves identificadas e pontos. Aviso discreto: "Ranking de demonstração".
+- [x] `npm run build`.
 
 ### Fase 7 — Polimento, demo e deploy
 - [ ] Revisar animações, estados de erro de áudio/imagem, acessibilidade e textos.
@@ -125,3 +125,4 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 3 | Mapa novo 24×16 (só trilha/ponte/início/pontos andáveis); rio, ponte, pedra, mata e desenho por tipo de ponto (plataforma no tile; comedouro, bebedouro e hide no tile vizinho; deck até a água) com bandeirinha; encontros por tile removidos; `game/caminho.ts` (BFS) + `irPara` no engine: toque/clique leva o mascote pela trilha, com marquinha do destino; plaquinha com o nome ao parar num ponto (registra `visitarPonto`); balão "!" guardado em `sprites.ts` para a fase 5 | `feat: mapa do site com trilhas e pontos` |
 | 30/11/2026 | 4 | Mascote desenhado direto no Canvas (`sprites.ts`): 4 direções, caminhada em 4 quadros, respiração e piscada parado; `game/mascote.ts` com poses que se misturam suavemente (subir na plataforma, sentar num tronquinho, agachar no deck, binóculo via `definirPose(anim, pose, true)` para a fase 5); ao parar num ponto o mascote se vira para a estrutura/água (`estruturaDoPonto` em `tiles.ts`) | `feat: mascote animado` |
 | 30/11/2026 | 5 | `sortearEncontro` em `game/encontros.ts` (chance 80% comedouro/bebedouro, 50% demais; garantia após 2 paradas sem ave; não repete a última ave do ponto; um sorteio por parada); balão "!" no Canvas com pop; painel Binóculo / Deixar voar; pose de binóculo + vinheta SVG de binóculo (650 ms); `EncounterSheet` com 3 tentativas fixas, `pontosDoPasseio` (raridade + sequência; depois da 1ª, metade da raridade), "A ave voou!" revela foto e nome, card "Você sabia?" + "Continuar passeio"; partida iniciada ao entrar no Passeio, acertos vão para `registrarNaPartida` e o placar usa os pontos da partida | `feat: avistamento, binóculo e identificação` |
+| 30/11/2026 | 6 | `avesDoSite`; Álbum só com as aves do site, selo de raridade (estrelas + rótulo) em cada casa; `game/conquistas.ts` (6 conquistas: primeira ave, 3 pontos, rara, 5 aves, aves da água, todos os pontos) conferidas no reducer, toast "Conquista: …" no mapa; botão "Encerrar" → `ResumoPasseio` (aves, pontos visitados, pontos, conquistas) com "Ver ranking" / "Passear de novo"; `recorde` (melhor passeio, em memória) entra no ranking; `data/rankingDemo.ts` com 7 apelidos fictícios, ordenado por aves e pontos, aviso de demonstração | `feat: álbum do site, conquistas, resumo e ranking` |

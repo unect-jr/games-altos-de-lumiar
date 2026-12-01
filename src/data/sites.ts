@@ -46,3 +46,8 @@ export function pontoPorCodigo(site: Site, codigo: string): PontoObservacao | un
 export function avesDoPonto(ponto: PontoObservacao): Ave[] {
   return aves.filter((ave) => ave.habitats.some((habitat) => ponto.habitats.includes(habitat)));
 }
+
+/** Aves do site: juntando as de todos os pontos (ordem do catálogo). */
+export function avesDoSite(site: Site): Ave[] {
+  return aves.filter((ave) => site.pontos.some((ponto) => avesDoPonto(ponto).includes(ave)));
+}

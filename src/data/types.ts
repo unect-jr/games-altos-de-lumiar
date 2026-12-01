@@ -86,6 +86,14 @@ export type Partida = {
   pontosVisitados: string[];
   pontos: number;
   melhorSequencia: number;
+  /** Conquistas ganhas neste passeio (para o resumo). */
+  conquistas: string[];
+};
+
+/** Melhor passeio encerrado nesta sessão: a linha do jogador no ranking. */
+export type Recorde = {
+  aves: number;
+  pontos: number;
 };
 
 export type Pergunta = {

@@ -52,7 +52,7 @@ function lerPersistido(): PersistidoSessao {
 
 export function SessaoProvider({ children }: { children: ReactNode }) {
   const [estado, dispatch] = useReducer(reduzirSessao, undefined, () => estadoInicial(lerPersistido()));
-  const { iniciado, progresso, vistas, perfil, siteId, partida } = estado;
+  const { iniciado, progresso, vistas, perfil, siteId, partida, conquistas, recorde } = estado;
   const { somLigado } = progresso;
 
   // mantém o player e o localStorage em dia com a escolha de som
@@ -134,6 +134,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       perfil,
       siteId,
       partida,
+      conquistas,
+      recorde,
       definirPerfil,
       escolherSite,
       iniciarPartida,
@@ -155,6 +157,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       perfil,
       siteId,
       partida,
+      conquistas,
+      recorde,
       definirPerfil,
       escolherSite,
       iniciarPartida,

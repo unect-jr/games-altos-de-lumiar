@@ -3,16 +3,16 @@ import { progressoAlbum } from "../album/titulos";
 import { AlbumProgress } from "../components/album/AlbumProgress";
 import { AlbumSlot } from "../components/album/AlbumSlot";
 import { BirdDetail } from "../components/album/BirdDetail";
-import { aves } from "../data/aves";
+import { getSite, avesDoSite, SITE_PADRAO } from "../data/sites";
 import type { Ave } from "../data/types";
 import { GameShell } from "../layouts/GameShell";
 import { useSessao } from "../store/sessao";
 
-const IDS_AVES = aves.map((ave) => ave.id);
-
-/** Álbum de aves: progresso, título e grade com todas as aves do lodge. */
+/** Álbum do site: progresso, título e grade com as aves do site (identificadas em destaque). */
 export function Album() {
-  const { progresso, vistas, marcarVistas } = useSessao();
+  const { progresso, vistas, marcarVistas, siteId } = useSessao();
+  const site = getSite(siteId ?? SITE_PADRAO);
+  const avesSite = useMemo(() => avesDoSite(site), [site]);
   const { descobertas } = progresso;
   const [aberta, setAberta] = useState<Ave | null>(null);
 
@@ -20,16 +20,19 @@ export function Album() {
   const [novas] = useState(() => new Set(Object.keys(descobertas).filter((id) => !vistas.includes(id))));
   useEffect(() => marcarVistas(), [marcarVistas]);
 
-  const resumo = useMemo(() => progressoAlbum(descobertas, IDS_AVES), [descobertas]);
+  const resumo = useMemo(
+    () => progressoAlbum(descobertas, avesSite.map((ave) => ave.id)),
+    [descobertas, avesSite],
+  );
 
   return (
-    <GameShell titulo="Álbum">
+    <GameShell titulo={`Álbum · ${site.nome}`}>
       <div className="flex min-h-0 flex-1 flex-col gap-4">
         <AlbumProgress progresso={resumo} />
 
         <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-4 [touch-action:pan-y]">
           <ul className="grid grid-cols-2 gap-3 [perspective:60rem] sm:grid-cols-3 md:grid-cols-4">
-            {aves.map((ave, indice) => (
+            {avesSite.map((ave, indice) => (
               <li key={ave.id}>
                 <AlbumSlot
                   ave={ave}

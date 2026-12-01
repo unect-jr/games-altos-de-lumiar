@@ -1,13 +1,16 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
 import { DPad } from "../components/jogo/DPad";
 import { EncounterSheet, type ResultadoEncontro } from "../components/jogo/EncounterSheet";
 import { LevelIntro } from "../components/jogo/LevelIntro";
+import { ResumoPasseio } from "../components/jogo/ResumoPasseio";
 import { Button } from "../components/ui/Button";
-import { IconAlbum, IconBinoculo, IconPasseio } from "../components/ui/icons";
-import { aves } from "../data/aves";
-import { getSite, pontoPorCodigo, SITE_PADRAO } from "../data/sites";
-import type { Ave, Dificuldade, PontoObservacao, Site } from "../data/types";
+import { IconAlbum, IconBinoculo, IconEncerrar, IconPasseio } from "../components/ui/icons";
+import { Toast } from "../components/ui/Toast";
+import { avesDoSite, getSite, pontoPorCodigo, SITE_PADRAO } from "../data/sites";
+import type { Ave, Dificuldade, Partida, PontoObservacao, Site } from "../data/types";
+import { getConquista } from "../game/conquistas";
 import {
   atualizar,
   camera,
@@ -129,9 +132,22 @@ type MapaPasseioProps = {
   sequencia: number;
   onResultado: (resultado: ResultadoEncontro) => void;
   onTrocarNivel: () => void;
+  onEncerrar: () => void;
+  /** Conquista recém-ganha (toast no topo). */
+  aviso: { texto: string; chave: number } | null;
 };
 
-function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResultado, onTrocarNivel }: MapaPasseioProps) {
+function MapaPasseio({
+  estado,
+  controle,
+  site,
+  dificuldade,
+  sequencia,
+  onResultado,
+  onTrocarNivel,
+  onEncerrar,
+  aviso,
+}: MapaPasseioProps) {
   const { progresso, visitarPonto } = useSessao();
   const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -143,7 +159,8 @@ function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResulta
   const binoculoRef = useRef<HTMLButtonElement>(null);
   /** Ponto onde o mascote está parado (mostra a plaquinha). */
   const [pontoAtual, setPontoAtual] = useState<PontoObservacao | null>(null);
-  const descobertas = Object.keys(progresso.descobertas).length;
+  const avesSite = avesDoSite(site);
+  const descobertas = avesSite.filter((ave) => ave.id in progresso.descobertas).length;
 
   useEffect(() => {
     const area = areaRef.current;
@@ -403,6 +420,12 @@ function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResulta
 
       <AnimatePresence>{observando && <VinhetaBinoculo key="vinheta" />}</AnimatePresence>
 
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-50 flex justify-center">
+        <AnimatePresence>
+          {aviso && <Toast key={aviso.chave} mensagem={aviso.texto} tipo="conquista" />}
+        </AnimatePresence>
+      </div>
+
       {encontro ? (
         <EncounterSheet
           key={encontro.chave}
@@ -434,7 +457,7 @@ function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResulta
         )
       ) : (
         <>
-          <div className="absolute top-3 left-3 flex flex-wrap items-center gap-2">
+          <div className="absolute inset-x-3 top-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onTrocarNivel}
@@ -444,11 +467,18 @@ function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResulta
               {CONFIG_DIFICULDADE[dificuldade].rotulo}
             </button>
             <span
-              aria-label={`Álbum: ${descobertas} de ${aves.length} aves`}
+              aria-label={`Álbum: ${descobertas} de ${avesSite.length} aves`}
               className="inline-flex min-h-toque items-center gap-2 rounded-full bg-mata-900/85 px-4 font-titulo text-botao font-semibold text-creme-50"
             >
-              <IconAlbum className="size-6" /> {descobertas}/{aves.length}
+              <IconAlbum className="size-6" /> {descobertas}/{avesSite.length}
             </span>
+            <button
+              type="button"
+              onClick={onEncerrar}
+              className="ml-auto inline-flex min-h-toque items-center gap-2 rounded-full bg-creme-50 px-4 font-titulo text-botao font-semibold text-mata-900 shadow-botao active:shadow-botao-pressionado"
+            >
+              <IconEncerrar className="size-6" /> Encerrar
+            </button>
           </div>
           <DPad
             className="absolute right-3 bottom-3"
@@ -462,20 +492,63 @@ function MapaPasseio({ estado, controle, site, dificuldade, sequencia, onResulta
 }
 
 export function Passeio() {
-  const { progresso, siteId, partida, definirDificuldade, somarRodada, iniciarPartida, registrarNaPartida } =
-    useSessao();
+  const {
+    progresso,
+    siteId,
+    partida,
+    definirDificuldade,
+    somarRodada,
+    iniciarPartida,
+    registrarNaPartida,
+    encerrarPartida,
+  } = useSessao();
+  const navigate = useNavigate();
   const site = getSite(siteId ?? SITE_PADRAO);
   const [etapa, setEtapa] = useState<"nivel" | "mapa">("nivel");
   // posição e contadores sobrevivem à troca de nível
-  const [estado] = useState(criarEstado);
-  const [controle] = useState(criarControleEncontros);
+  const [estado, setEstado] = useState(criarEstado);
+  const [controle, setControle] = useState(criarControleEncontros);
   const [sequencia, setSequencia] = useState(0);
+  /** Passeio encerrado (mostra o resumo). */
+  const [fim, setFim] = useState<Partida | null>(null);
   const pontos = partida?.pontos ?? 0;
 
-  // Passeio novo ao entrar (ou ao trocar de site); "Encerrar passeio" vem na fase 6.
+  // Toast de conquista: compara com quantas já foram avisadas (ajuste durante o render).
+  const qtdConquistas = partida?.conquistas.length ?? 0;
+  const [avisadas, setAvisadas] = useState(qtdConquistas);
+  const [aviso, setAviso] = useState<{ texto: string; chave: number } | null>(null);
+  if (qtdConquistas !== avisadas) {
+    setAvisadas(qtdConquistas);
+    const nomes = (partida?.conquistas.slice(avisadas) ?? []).flatMap((id) => getConquista(id)?.nome ?? []);
+    if (nomes.length > 0) setAviso({ texto: `Conquista: ${nomes.join(" e ")}!`, chave: qtdConquistas });
+  }
+
   useEffect(() => {
+    if (!aviso) return;
+    const timer = window.setTimeout(() => setAviso(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [aviso]);
+
+  // Passeio novo ao entrar (ou ao trocar de site); no resumo, espera "Passear de novo".
+  useEffect(() => {
+    if (fim) return;
     if (!partida || partida.siteId !== site.id) iniciarPartida();
-  }, [partida, site.id, iniciarPartida]);
+  }, [fim, partida, site.id, iniciarPartida]);
+
+  function encerrar() {
+    if (!partida) return;
+    setFim(partida);
+    setAviso(null);
+    encerrarPartida();
+  }
+
+  function passearDeNovo() {
+    setEstado(criarEstado());
+    setControle(criarControleEncontros());
+    setSequencia(0);
+    setEtapa("nivel");
+    setFim(null);
+  }
 
   function aoResultado(resultado: ResultadoEncontro) {
     if (resultado.tipo === "registrou") {
@@ -489,8 +562,15 @@ export function Passeio() {
   }
 
   return (
-    <GameShell titulo="Passeio" pontos={etapa === "mapa" ? pontos : undefined}>
-      {etapa === "nivel" ? (
+    <GameShell titulo="Passeio" pontos={etapa === "mapa" && !fim ? pontos : undefined}>
+      {fim ? (
+        <ResumoPasseio
+          partida={fim}
+          site={site}
+          onVerRanking={() => navigate("/ranking")}
+          onPassearDeNovo={passearDeNovo}
+        />
+      ) : etapa === "nivel" ? (
         <LevelIntro
           icone={<IconPasseio className="size-20" />}
           pergunta="Vamos passear!"
@@ -509,6 +589,8 @@ export function Passeio() {
           sequencia={sequencia}
           onResultado={aoResultado}
           onTrocarNivel={() => setEtapa("nivel")}
+          onEncerrar={encerrar}
+          aviso={aviso}
         />
       )}
     </GameShell>

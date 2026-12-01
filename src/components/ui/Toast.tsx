@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
-import { IconCerto, IconQuase, IconSilhueta } from "./icons";
+import { IconCerto, IconConquista, IconQuase, IconSilhueta } from "./icons";
 
-export type TipoToast = "acerto" | "quase" | "info";
+export type TipoToast = "acerto" | "quase" | "info" | "conquista";
 
 type ToastProps = {
   mensagem: string;
@@ -13,12 +13,14 @@ const estilos: Record<TipoToast, string> = {
   acerto: "bg-acerto text-creme-50",
   quase: "bg-quase text-mata-950",
   info: "bg-mata-900 text-creme-50",
+  conquista: "bg-canario text-mata-950",
 };
 
 const icones: Record<TipoToast, typeof IconCerto> = {
   acerto: IconCerto,
   quase: IconQuase,
   info: IconSilhueta,
+  conquista: IconConquista,
 };
 
 /** Aviso curto com ícone + texto (não depende só da cor). Use dentro de <AnimatePresence>. */

@@ -14,10 +14,12 @@ import {
   Lock,
   MapPin,
   Check,
+  FlagCheckered,
   MapTrifold,
   Medal,
   MusicNotes,
   PencilSimple,
+  SealCheck,
   Smiley,
   Sparkle,
   SpeakerHigh,
@@ -131,4 +133,13 @@ export function IconEditar({ className }: IconProps) {
 
 export function IconLocal({ className }: IconProps) {
   return <MapPin {...props(className, "fill")} />;
+}
+
+export function IconConquista({ className }: IconProps) {
+  return <SealCheck {...props(className, "fill")} />;
+}
+
+/** "Encerrar passeio". */
+export function IconEncerrar({ className }: IconProps) {
+  return <FlagCheckered {...props(className, "fill")} />;
 }

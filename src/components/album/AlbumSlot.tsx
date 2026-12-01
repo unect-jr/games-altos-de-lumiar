@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { fotoDe, PLACEHOLDER_AVE } from "../../data/aves";
-import type { Ave } from "../../data/types";
-import { IconNova, IconSilhueta } from "../ui/icons";
+import { ESTRELAS_RARIDADE, ROTULO_RARIDADE } from "../../data/rotulos";
+import type { Ave, Raridade } from "../../data/types";
+import { IconEstrela, IconNova, IconSilhueta } from "../ui/icons";
 
 type AlbumSlotProps = {
   ave: Ave;
@@ -15,6 +16,24 @@ type AlbumSlotProps = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+/** Estrelas + rótulo da raridade (não depende só da cor). */
+function SeloRaridade({ raridade, apagado }: { raridade: Raridade; apagado: boolean }) {
+  return (
+    <p
+      className={`mt-1 flex items-center justify-center gap-1 font-titulo text-corpo font-semibold ${
+        apagado ? "text-tinta-suave" : "text-mata-900"
+      }`}
+    >
+      <span className={`flex ${apagado ? "text-tinta-suave/60" : "text-pasto"}`} aria-hidden>
+        {[1, 2, 3].map((n) => (
+          <IconEstrela key={n} cheia={n <= ESTRELAS_RARIDADE[raridade]} className="size-4" />
+        ))}
+      </span>
+      {ROTULO_RARIDADE[raridade]}
+    </p>
+  );
+}
+
 /** Uma casa do Álbum: silhueta com "?" ou foto e nome da ave descoberta. */
 export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotProps) {
   const [imagemFalhou, setImagemFalhou] = useState(false);
@@ -25,7 +44,7 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
     return (
       <motion.div
         role="img"
-        aria-label="Ave ainda não descoberta"
+        aria-label={`Ave ${ROTULO_RARIDADE[ave.raridade].toLowerCase()} ainda não identificada`}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={entrada}
@@ -49,6 +68,7 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
         <p aria-hidden className="mt-2 text-center font-titulo text-botao font-semibold text-tinta-suave">
           ???
         </p>
+        <SeloRaridade raridade={ave.raridade} apagado />
       </motion.div>
     );
   }
@@ -57,7 +77,7 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
     <motion.button
       type="button"
       onClick={() => onAbrir(ave)}
-      aria-label={nova ? `${ave.nomePopular}, nova! Ver cartão` : `${ave.nomePopular}: ver cartão`}
+      aria-label={nova ? `${ave.nomePopular}, ${ROTULO_RARIDADE[ave.raridade].toLowerCase()}, nova! Ver cartão` : `${ave.nomePopular}, ${ROTULO_RARIDADE[ave.raridade].toLowerCase()}: ver cartão`}
       initial={nova ? { opacity: 0, rotateY: 180 } : { opacity: 0, y: 16 }}
       animate={nova ? { opacity: 1, rotateY: 0 } : { opacity: 1, y: 0 }}
       transition={nova ? { duration: 0.45, delay: 0.3 + 0.12 * indice, ease: EASE } : entrada}
@@ -77,6 +97,7 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
       <p className="mt-2 text-center font-titulo text-botao leading-tight font-semibold text-mata-900">
         {ave.nomePopular}
       </p>
+      <SeloRaridade raridade={ave.raridade} apagado={false} />
       {nova && (
         <span
           aria-hidden
