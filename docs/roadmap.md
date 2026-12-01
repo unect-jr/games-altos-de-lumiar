@@ -105,6 +105,16 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 - [ ] Música de fundo e narração do Peter, com volumes separados e respeitando o "Toque para começar".
   - [x] Estrutura pronta: `data/marca.ts` (caminhos, hoje `null`), `lib/trilhaSonora.ts` (música em loop, narração por momento, volumes separados, música abaixa durante canto/narração) e controles "Sons" no menu (só aparecem com arquivo). Falta só o cliente enviar os áudios para `public/marca/audio/`.
 
+### Fase 9 — Cinematográfico (no estilo do jogo do Peter)
+Referência: https://quizpassarinheiro.pages.dev (só como referência; arte e áudio dele só se o cliente enviar).
+- [x] Base: utilitários `madeira` e `titulo-jogo`, Fredoka em tudo, `Placa` (pendurada, balançando), botões e cartões de madeira, sons de interface sintetizados (`lib/sfx.ts`, sem arquivos).
+- [x] Cena: `Paisagem` (céu, sol com raios, nuvens, serra, vale com sede e rio animado, árvores balançando, parallax com o dedo/mouse), `Particulas` (pólen e folhas, rajada), `CortinaFolhas` entre telas.
+- [x] Abertura: abre do preto, faixas de cinema, placa caindo e balançando, passarinho chega voando e pousa; ao tocar, ele decola e a câmera entra no vale.
+- [x] Narrador: balão com texto letra a letra em toda `narrar()` (com ou sem áudio), boca segue o volume da fala; textos provisórios em `data/marca.ts` (`falas`, `narrador`).
+- [x] Passeio: câmera suave com zoom (ponto, ave, binóculo), sombras de nuvens, brilhos na água, luz e vinheta; a ave chega voando (silhueta + sombra), pousa e só então aparece o "!"; faixas de cinema; foco do binóculo; ave vai embora ao terminar.
+- [x] Identificação: entrada com mola, revelação com raios de luz e "tchan".
+- [ ] Trocar o provisório pela arte do cliente (Peter, Araçarinho, menino/menina, vale, placas, aves), música e falas, quando chegarem.
+
 ## 5. Pendências do cliente (bloqueiam o produto final, não o protótipo)
 - [ ] Mapas do topógrafo dos 3 sites (trilhas, coordenadas e nomes corrigidos com o André).
 - [ ] Lista de aves por ponto de observação e raridade de cada uma (HU 11/12).
@@ -129,6 +139,7 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 6 | `avesDoSite`; Álbum só com as aves do site, selo de raridade (estrelas + rótulo) em cada casa; `game/conquistas.ts` (6 conquistas: primeira ave, 3 pontos, rara, 5 aves, aves da água, todos os pontos) conferidas no reducer, toast "Conquista: …" no mapa; botão "Encerrar" → `ResumoPasseio` (aves, pontos visitados, pontos, conquistas) com "Ver ranking" / "Passear de novo"; `recorde` (melhor passeio, em memória) entra no ranking; `data/rankingDemo.ts` com 7 apelidos fictícios, ordenado por aves e pontos, aviso de demonstração | `feat: álbum do site, conquistas, resumo e ranking` |
 | 30/11/2026 | 7 | Revisão: build e lint limpos; fallbacks de imagem/áudio, `MotionConfig reducedMotion`, `lang`/`title`/ícone já ok; `vercel.json` (rewrite da SPA); roteiro da demo. Deploy pendente (conectar o repo na Vercel) | `chore: polimento e preparo do deploy` |
 | 30/11/2026 | 8 (parcial) | Sem arquivos do cliente: só a estrutura de áudio. `data/marca.ts` com música e 5 falas do Peter (boas-vindas, passeio, ave avistada, acertou, fim), todas `null`; `lib/trilhaSonora.ts` no mesmo AudioContext (liberado no "Toque para começar"), volumes em `localStorage`, segue o botão de som; falas ligadas no Provider e no Passeio; `VolumesTrilha` no menu | `feat: estrutura de música e narração` |
+| 30/11/2026 | 9 | Visual cinematográfico no estilo do jogo do Peter, todo provisório em código: cenário em camadas, partículas, cortina de folhas, abertura com passarinho, narrador com balão, Passeio com câmera de cinema e ave chegando voando, revelação no acerto, sons sintetizados | `feat: visual cinematográfico` |
 
 ## 8. Roteiro da demo (5 min)
 Antes: tablet carregado, volume ligado, `localStorage` limpo (aba anônima) para começar do zero.

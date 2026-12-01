@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useNavigate } from "react-router";
+import { sfx } from "../../lib/sfx";
 import { aves } from "../../data/aves";
 import type { Jogo, JogoId } from "../../data/jogos";
 import { useSessao } from "../../store/sessao";
@@ -28,7 +29,7 @@ type GameCardProps = { jogo: Jogo; indice: number; tamanho?: Tamanho };
 
 const estilos: Record<Tamanho, string> = {
   destaque:
-    "min-h-36 flex-row items-center gap-5 bg-folha-600 p-6 text-creme-50 shadow-botao active:shadow-botao-pressionado",
+    "madeira min-h-36 flex-row items-center gap-5 p-6",
   normal: "min-h-40 flex-col items-start gap-3 bg-creme-50 p-5 shadow-cartao ring-2 ring-creme-200",
   compacto: "min-h-toque flex-row items-center gap-3 bg-creme-50 p-3 shadow-cartao ring-2 ring-creme-200",
 };
@@ -45,7 +46,10 @@ export function GameCard({ jogo, indice, tamanho = "normal" }: GameCardProps) {
   return (
     <motion.button
       type="button"
-      onClick={() => navigate(jogo.rota)}
+      onClick={() => {
+        sfx("escolha");
+        navigate(jogo.rota);
+      }}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: 0.08 * indice, ease: [0.22, 1, 0.36, 1] }}

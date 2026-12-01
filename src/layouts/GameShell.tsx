@@ -20,12 +20,12 @@ export function GameShell({ titulo, pontos, rolavel = false, voltarPara = "/menu
   const navigate = useNavigate();
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="pt-safe px-safe bg-mata-900 pb-3 text-creme-50">
+      <header className="pt-safe px-safe madeira relative z-10 rounded-b-[1.4rem] border-t-0 pb-3">
         <div className="mx-auto flex w-full max-w-conteudo items-center gap-3">
           <Button variante="secundario" onClick={() => navigate(voltarPara)} aria-label="Voltar" className="px-0">
             <IconVoltar className="size-8" />
           </Button>
-          <h1 className="flex-1 truncate text-subtitulo">{titulo}</h1>
+          <h1 className="titulo-jogo flex-1 truncate text-subtitulo [-webkit-text-stroke-width:4px]">{titulo}</h1>
           {pontos !== undefined && (
             <span
               className="rounded-full bg-canario px-4 py-2 font-titulo text-botao font-semibold text-mata-950"

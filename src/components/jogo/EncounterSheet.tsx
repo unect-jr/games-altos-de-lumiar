@@ -4,6 +4,7 @@ import { getAve } from "../../data/aves";
 import { ESTRELAS_RARIDADE, ROTULO_RARIDADE } from "../../data/rotulos";
 import type { Ave, Dificuldade } from "../../data/types";
 import { pararAudio, precarregarAudio, tocarAudio } from "../../lib/audio";
+import { sfx } from "../../lib/sfx";
 import { montarPergunta } from "../../quiz/montarRodada";
 import { pontosDoPasseio, TENTATIVAS_PASSEIO } from "../../quiz/pontuacao";
 import { useSessao } from "../../store/sessao";
@@ -89,6 +90,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
       descobrir([ave.id]);
       if (ave.midia.canto) void tocarAudio(ave.midia.canto); // dentro do gesto
       setPontos(ganhos);
+      sfx("tchan");
       setFase("acerto");
       setAviso({ texto: `Registrada! +${ganhos}`, tipo: "acerto", chave: Date.now() });
       return;
@@ -136,23 +138,46 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
-      className="absolute inset-0 z-10 flex bg-mata-950/60 p-2 sm:p-3"
+      className="absolute inset-0 z-30 flex bg-mata-950/60 p-2 backdrop-blur-[3px] sm:p-3"
     >
       <motion.div
-        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.35, ease: EASE }}
-        className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-cartao bg-creme-100 p-3 shadow-cartao landscape:flex-row landscape:gap-5"
+        initial={{ opacity: 0, y: 60, scale: 0.85, rotate: -2 }}
+        animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-cartao border-4 border-mata-950 bg-creme-100 p-3 shadow-cartao landscape:flex-row landscape:gap-5"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-3">
-          <h2 className="text-subtitulo text-mata-900">
+          <h2 className="titulo-jogo text-subtitulo [-webkit-text-stroke-width:4px]">
             {fase === "voou" ? "A ave voou!" : fase === "acerto" ? "Você encontrou!" : "Que ave é esta?"}
           </h2>
-          <SilhouetteStage ave={ave} revelada={fase !== "pergunta"} className="min-h-32 flex-1">
-            <AnimatePresence mode="wait">
-              {aviso && <Toast key={aviso.chave} mensagem={aviso.texto} tipo={aviso.tipo} />}
-            </AnimatePresence>
-          </SilhouetteStage>
+          <motion.div
+            className="relative flex min-h-32 flex-1"
+            animate={fase === "acerto" ? { scale: [1, 1.05, 1] } : { scale: 1 }}
+            transition={{ duration: 0.6, ease: EASE }}
+          >
+            <SilhouetteStage ave={ave} revelada={fase !== "pergunta"} className="min-h-32 flex-1">
+              <AnimatePresence mode="wait">
+                {aviso && <Toast key={aviso.chave} mensagem={aviso.texto} tipo={aviso.tipo} />}
+              </AnimatePresence>
+            </SilhouetteStage>
+            {/* Revelação: raios de luz girando por trás da foto */}
+            {fase === "acerto" && (
+              <motion.div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-cartao mix-blend-screen"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0.9, 0] }}
+                transition={{ duration: 1.8, ease: "easeOut" }}
+              >
+                <motion.div
+                  className="absolute top-1/2 left-1/2 aspect-square w-[220%] -translate-x-1/2 -translate-y-1/2 bg-[repeating-conic-gradient(rgb(255_240_180/0.55)_0deg_10deg,transparent_10deg_24deg)]"
+                  initial={{ rotate: 0, scale: 0.4 }}
+                  animate={{ rotate: 90, scale: 1 }}
+                  transition={{ duration: 1.8, ease: EASE }}
+                />
+              </motion.div>
+            )}
+          </motion.div>
           {fase === "pergunta" && (
             <div className="flex flex-wrap items-center gap-3">
               <AudioButton src={ave.midia.canto} rotulo="Dica: ouvir o canto" />

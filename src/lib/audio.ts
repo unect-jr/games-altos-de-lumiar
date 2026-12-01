@@ -171,3 +171,8 @@ if (typeof document !== "undefined") {
     if (document.visibilityState === "hidden") pararAudio();
   });
 }
+
+/** O som geral está desligado? (efeitos de interface também respeitam) */
+export function estaMudo(): boolean {
+  return mudo;
+}

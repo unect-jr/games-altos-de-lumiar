@@ -4,7 +4,7 @@
 // - A música abaixa enquanto toca um canto ou uma narração; o canto interrompe a narração.
 // - Sem arquivo em `data/marca.ts`, nada toca. Falha de carregamento é silenciosa.
 
-import { trilhaSonora, type MomentoNarracao } from "../data/marca";
+import { falas, trilhaSonora, type MomentoNarracao } from "../data/marca";
 import { assinarAudio, carregarBuffer, getAudioContext, getEstadoAudio } from "./audio";
 
 export type CanalTrilha = "musica" | "narracao";
@@ -27,6 +27,13 @@ let fonteNarracao: AudioBufferSourceNode | null = null;
 let geracaoMusica = 0;
 let geracaoNarracao = 0;
 let cantando = false;
+let analisador: AnalyserNode | null = null;
+let amostras: Uint8Array<ArrayBuffer> | null = null;
+
+/** Fala mostrada no balão do narrador (com ou sem áudio). */
+export type Fala = { momento: MomentoNarracao; texto: string; chave: number };
+let falaAtual: Fala | null = null;
+const ouvintesFala = new Set<() => void>();
 
 const ouvintes = new Set<() => void>();
 
@@ -66,6 +73,10 @@ function garantirGanhos(): { ctx: AudioContext; ganhos: Record<CanalTrilha, Gain
     ganhos.musica.gain.value = 0;
     ganhos.musica.connect(ctx.destination);
     ganhos.narracao.connect(ctx.destination);
+    // mede o volume da fala para a boca do narrador mexer só quando sai som
+    analisador = ctx.createAnalyser();
+    analisador.fftSize = 512;
+    ganhos.narracao.connect(analisador);
     aplicarVolumes();
   }
   return { ctx, ganhos };
@@ -132,6 +143,8 @@ export function iniciarMusica(): void {
 
 /** Toca a fala do Peter para o momento (troca a fala anterior). Sem arquivo, não faz nada. */
 export function narrar(momento: MomentoNarracao): void {
+  falaAtual = { momento, texto: falas[momento], chave: (falaAtual?.chave ?? 0) + 1 };
+  ouvintesFala.forEach((ouvinte) => ouvinte());
   const src = trilhaSonora.narracao[momento];
   if (!src || mudo) return;
   pararNarracao();
@@ -215,4 +228,32 @@ if (typeof document !== "undefined") {
       void tocarMusica();
     }
   });
+}
+
+/** Para `useSyncExternalStore`: a fala atual do narrador. */
+export function assinarFala(ouvinte: () => void): () => void {
+  ouvintesFala.add(ouvinte);
+  return () => ouvintesFala.delete(ouvinte);
+}
+
+export function getFala(): Fala | null {
+  return falaAtual;
+}
+
+/** Fecha o balão (e cala a fala). */
+export function dispensarFala(): void {
+  if (!falaAtual) return;
+  falaAtual = null;
+  pararNarracao();
+  ouvintesFala.forEach((ouvinte) => ouvinte());
+}
+
+/** Volume da narração agora, de 0 a 1 (0 sem áudio tocando). */
+export function nivelNarracao(): number {
+  if (!analisador || !fonteNarracao) return 0;
+  if (!amostras) amostras = new Uint8Array(analisador.fftSize);
+  analisador.getByteTimeDomainData(amostras);
+  let soma = 0;
+  for (const v of amostras) soma += (v - 128) * (v - 128);
+  return Math.min(1, Math.sqrt(soma / amostras.length) / 40);
 }

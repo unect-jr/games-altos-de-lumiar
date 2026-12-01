@@ -24,3 +24,25 @@ export const trilhaSonora: TrilhaSonora = {
 
 export const temMusica = trilhaSonora.musica !== null;
 export const temNarracao = Object.values(trilhaSonora.narracao).some((src) => src !== null);
+
+/**
+ * Quem narra. Enquanto o cliente não envia a arte do Peter / Araçarinho,
+ * aparece um guia genérico desenhado por código. `imagem` aceita um webp de
+ * `public/marca/` (ex.: "/marca/peter.webp").
+ */
+export const narrador: { nome: string; imagem: string | null } = {
+  nome: "Guia",
+  imagem: null,
+};
+
+/**
+ * Texto de cada fala (aparece no balão, com ou sem áudio).
+ * Provisório: trocar pelo roteiro do cliente. Nada de fatos sobre aves aqui.
+ */
+export const falas: Record<MomentoNarracao, string> = {
+  boasVindas: "Que bom ter você aqui! Vamos descobrir as aves do lodge?",
+  passeio: "Toque na trilha para andar. Fique de olho nos pontos de observação!",
+  aveAvistada: "Psiu! Tem uma ave por perto. Pegue o binóculo!",
+  acertou: "Isso aí! Mais uma ave no seu álbum.",
+  fimPasseio: "Que passeio bonito! Veja quantas aves você encontrou.",
+};

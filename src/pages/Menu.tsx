@@ -25,9 +25,8 @@ export function Menu() {
       <CabecalhoFoto
         sobretitulo={site.nome}
         titulo={perfil.apelido ? `Olá, ${perfil.apelido}!` : "Vamos explorar?"}
-        foto={site.foto}
       >
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={() => navigate("/perfil")}
