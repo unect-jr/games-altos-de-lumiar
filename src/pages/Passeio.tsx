@@ -23,8 +23,9 @@ import {
 } from "../game/engine";
 import { codigoEm, podeAndar } from "../game/map";
 import { lerPaleta } from "../game/paleta";
-import { criarSprites, spritesProntos, SPRITE_ALTURA } from "../game/sprites";
-import { renderizarMapa } from "../game/tiles";
+import { atualizarMascote, criarAnimMascote, criarQuadro, definirPose, poseDoPonto, quadroMascote } from "../game/mascote";
+import { desenharMascote } from "../game/sprites";
+import { estruturaDoPonto, renderizarMapa } from "../game/tiles";
 import { GameShell } from "../layouts/GameShell";
 import { CONFIG_DIFICULDADE } from "../quiz/montarRodada";
 import { useSessao } from "../store/sessao";
@@ -59,6 +60,12 @@ const VIZINHOS = [
  * Tile para onde o toque leva: o próprio tile se for andável; se tocou na
  * estrutura de um ponto (comedouro, hide...), o ponto ao lado.
  */
+function direcaoPara(dx: number, dy: number): Direcao {
+  if (dx > 0) return "direita";
+  if (dx < 0) return "esquerda";
+  return dy < 0 ? "cima" : "baixo";
+}
+
 function destinoDoToque(x: number, y: number): { x: number; y: number } | null {
   if (podeAndar(x, y)) return { x, y };
   for (const [dx, dy] of VIZINHOS) {
@@ -92,13 +99,13 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
     if (!area || !canvas || !ctx) return;
 
     const paleta = lerPaleta();
-    const sprites = criarSprites(paleta);
+    const anim = criarAnimMascote();
+    const quadroAnim = criarQuadro();
     const tipoDoPonto = (codigo: string) => pontoPorCodigo(site, codigo)?.tipo;
 
     // Tudo em pixels do aparelho (já escalado pelo devicePixelRatio).
     let t = TILE_BASE;
     let mapa: HTMLCanvasElement | null = null;
-    let precisaDesenhar = true;
     let raf = 0;
     let ultimo = 0;
     let ativo = true;
@@ -115,6 +122,14 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       if (codigo === codigoParado) return;
       codigoParado = codigo;
       const ponto = codigo ? (pontoPorCodigo(site, codigo) ?? null) : null;
+      if (ponto) {
+        // Pose do ponto, virado para a estrutura (ou a água); na plataforma, de frente.
+        definirPose(anim, poseDoPonto(ponto.tipo));
+        const ao = estruturaDoPonto(ponto.tipo, estado.x, estado.y);
+        estado.direcao = ao ? direcaoPara(ao.x - estado.x, ao.y - estado.y) : "baixo";
+      } else {
+        definirPose(anim, "normal");
+      }
       if (!ativo) return;
       setPontoAtual(ponto);
       if (ponto) visitarPonto(ponto.id);
@@ -132,7 +147,6 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
         t = novoT;
         mapa = renderizarMapa(paleta, t, tipoDoPonto);
       }
-      precisaDesenhar = true;
     }
 
     function desenhar() {
@@ -155,39 +169,22 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
         ctx.setLineDash([]);
       }
 
-      // Personagem: base no pé do tile, com balanço leve enquanto anda.
-      const andando = estado.progresso < 1;
-      const fase = Math.sin(estado.progresso * Math.PI);
-      const pulo = andando ? fase * t * 0.07 : 0;
-      const giro = andando ? fase * 0.07 * (estado.passos % 2 === 0 ? 1 : -1) : 0;
-      const larguraSprite = t;
-      const alturaSprite = t * SPRITE_ALTURA;
+      // Mascote: pés no fundo do tile, mais alto quando sobe na plataforma.
+      quadroMascote(anim, estado.passos + (estado.progresso < 1 ? estado.progresso : 0), quadroAnim);
       const baseX = Math.round(pos.x * t - cam.x + t / 2);
-      const baseY = Math.round(pos.y * t - cam.y + t - pulo);
-      const img =
-        estado.direcao === "cima" ? sprites.cima : estado.direcao === "baixo" ? sprites.baixo : sprites.lado;
-
-      ctx.save();
-      ctx.translate(baseX, baseY);
-      ctx.rotate(giro);
-      if (estado.direcao === "direita") ctx.scale(-1, 1);
-      ctx.drawImage(img, -larguraSprite / 2, -alturaSprite, larguraSprite, alturaSprite);
-      ctx.restore();
+      const baseY = Math.round(pos.y * t - cam.y + t * (0.94 - quadroAnim.elevacao));
+      desenharMascote(ctx, paleta, t, baseX, baseY, estado.direcao, quadroAnim);
     }
 
     function quadro(agora: number) {
       const dt = Math.min(agora - ultimo, 50);
       ultimo = agora;
-      if (atualizar(estado, dt)) precisaDesenhar = true;
-      if (alvo && estado.progresso >= 1 && estado.rota.length === 0) {
-        alvo = null;
-        precisaDesenhar = true;
-      }
+      atualizar(estado, dt);
+      if (alvo && estado.progresso >= 1 && estado.rota.length === 0) alvo = null;
       conferirPonto();
-      if (precisaDesenhar) {
-        desenhar();
-        precisaDesenhar = false;
-      }
+      // O mascote respira e pisca parado, então redesenha todo quadro.
+      atualizarMascote(anim, dt, estado.progresso < 1);
+      desenhar();
       raf = requestAnimationFrame(quadro);
     }
 
@@ -202,7 +199,6 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
         cancelAnimationFrame(raf);
         soltarTudo(estado);
       } else {
-        precisaDesenhar = true;
         iniciarLoop();
       }
     }
@@ -228,7 +224,6 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
       const destino = destinoDoToque(x, y);
       if (destino && irPara(estado, destino.x, destino.y)) {
         alvo = estado.rota.length > 0 || estado.progresso < 1 ? destino : null;
-        precisaDesenhar = true;
       }
     }
 
@@ -244,11 +239,6 @@ function MapaPasseio({ estado, site, dificuldade, sequencia, onResultado, onTroc
     const observador = new ResizeObserver(redimensionar);
     observador.observe(area);
     redimensionar();
-    spritesProntos(sprites)
-      .catch(() => undefined)
-      .then(() => {
-        if (ativo) precisaDesenhar = true;
-      });
 
     canvas.addEventListener("pointerdown", aoTocarMapa);
     window.addEventListener("keydown", aoApertar);

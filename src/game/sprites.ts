@@ -1,94 +1,224 @@
-// Explorador (chapéu e binóculos) em SVG, com as cores dos tokens.
-// "lado" olha para a esquerda; a direita é o mesmo desenho espelhado.
+// Mascote explorador (chapéu, colete, mochila e binóculo) desenhado direto no
+// Canvas, com as cores dos tokens. Unidades do desenho: 32 = 1 tile, origem no
+// chão entre os pés, y negativo para cima. "esquerda" é o perfil base; a direita
+// é o mesmo perfil espelhado.
+import type { Direcao } from "./engine";
+import type { QuadroMascote } from "./mascote";
 import type { Paleta } from "./paleta";
 
-export type PoseSprite = "baixo" | "cima" | "lado";
-export type Sprites = Record<PoseSprite, HTMLImageElement>;
+type Ctx = CanvasRenderingContext2D;
+type Vista = "frente" | "costas" | "lado";
 
-/** Proporção do sprite: 1 tile de largura por 1,25 de altura (a cabeça passa do tile). */
-export const SPRITE_ALTURA = 1.25;
-
-function svg(conteudo: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40" width="128" height="160">${conteudo}</svg>`;
+function elipse(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, cor: string) {
+  ctx.fillStyle = cor;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
-function frente(p: Paleta): string {
-  return svg(`
-    <ellipse cx="16" cy="37" rx="9" ry="2.6" fill="${p.sombra}"/>
-    <rect x="11" y="28" width="4" height="8" rx="2" fill="${p.madeiraEscura}"/>
-    <rect x="17" y="28" width="4" height="8" rx="2" fill="${p.madeiraEscura}"/>
-    <rect x="5.5" y="18.5" width="4" height="9" rx="2" fill="${p.folha700}"/>
-    <rect x="22.5" y="18.5" width="4" height="9" rx="2" fill="${p.folha700}"/>
-    <rect x="8" y="17" width="16" height="13" rx="5" fill="${p.folha600}"/>
-    <path d="M10 18 L16 23.5 L22 18" fill="none" stroke="${p.tinta}" stroke-width="1"/>
-    <rect x="12.6" y="23" width="6.8" height="3" rx="1.2" fill="${p.tinta}"/>
-    <circle cx="13.8" cy="25.6" r="2.1" fill="${p.tinta}"/>
-    <circle cx="18.2" cy="25.6" r="2.1" fill="${p.tinta}"/>
-    <circle cx="13.8" cy="25.6" r="0.9" fill="${p.neblina}"/>
-    <circle cx="18.2" cy="25.6" r="0.9" fill="${p.neblina}"/>
-    <circle cx="16" cy="12.5" r="6.5" fill="${p.pele}"/>
-    <circle cx="13.6" cy="13" r="1" fill="${p.tinta}"/>
-    <circle cx="18.4" cy="13" r="1" fill="${p.tinta}"/>
-    <path d="M14.2 15.8 Q16 17 17.8 15.8" fill="none" stroke="${p.tinta}" stroke-width="0.8" stroke-linecap="round"/>
-    <circle cx="11.8" cy="15" r="1.1" fill="${p.sabia}" opacity="0.45"/>
-    <circle cx="20.2" cy="15" r="1.1" fill="${p.sabia}" opacity="0.45"/>
-    <ellipse cx="16" cy="8.6" rx="11" ry="3" fill="${p.pasto}"/>
-    <rect x="10" y="2" width="12" height="7" rx="3" fill="${p.pasto}"/>
-    <rect x="10" y="6.2" width="12" height="2" fill="${p.madeira}"/>
-  `);
+function retangulo(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, cor: string) {
+  ctx.fillStyle = cor;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
 }
 
-function costas(p: Paleta): string {
-  return svg(`
-    <ellipse cx="16" cy="37" rx="9" ry="2.6" fill="${p.sombra}"/>
-    <rect x="11" y="28" width="4" height="8" rx="2" fill="${p.madeiraEscura}"/>
-    <rect x="17" y="28" width="4" height="8" rx="2" fill="${p.madeiraEscura}"/>
-    <rect x="5.5" y="18.5" width="4" height="9" rx="2" fill="${p.folha700}"/>
-    <rect x="22.5" y="18.5" width="4" height="9" rx="2" fill="${p.folha700}"/>
-    <rect x="8" y="17" width="16" height="13" rx="5" fill="${p.folha600}"/>
-    <rect x="10.5" y="18.5" width="11" height="10" rx="3" fill="${p.terracota}"/>
-    <rect x="12" y="23" width="8" height="3.5" rx="1.5" fill="${p.terracotaEscura}"/>
-    <circle cx="16" cy="12.5" r="6.5" fill="${p.madeiraEscura}"/>
-    <ellipse cx="16" cy="8.6" rx="11" ry="3.4" fill="${p.pasto}"/>
-    <rect x="10" y="2" width="12" height="7" rx="3" fill="${p.pasto}"/>
-    <rect x="10" y="6.2" width="12" height="2" fill="${p.madeira}"/>
-  `);
+/** Membro como traço grosso de ponta redonda. */
+function membro(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, largura: number, cor: string) {
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = largura;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
 }
 
-function lado(p: Paleta): string {
-  return svg(`
-    <ellipse cx="16" cy="37" rx="8" ry="2.6" fill="${p.sombra}"/>
-    <rect x="12" y="28" width="4" height="8" rx="2" fill="${p.madeiraEscura}"/>
-    <rect x="16.5" y="28" width="4" height="8" rx="2" fill="${p.madeiraEscura}"/>
-    <rect x="19" y="18.5" width="5" height="10" rx="2.5" fill="${p.terracota}"/>
-    <rect x="10" y="17" width="12" height="13" rx="5" fill="${p.folha600}"/>
-    <rect x="13" y="19" width="4" height="8" rx="2" fill="${p.folha700}"/>
-    <rect x="8" y="22.5" width="6" height="3.6" rx="1.4" fill="${p.tinta}"/>
-    <circle cx="8.4" cy="24.3" r="1" fill="${p.neblina}"/>
-    <circle cx="16" cy="12.5" r="6.5" fill="${p.pele}"/>
-    <path d="M17 7 Q22.5 8 22 14 Q20 12 17 12 Z" fill="${p.madeiraEscura}"/>
-    <circle cx="12.4" cy="13" r="1" fill="${p.tinta}"/>
-    <circle cx="9.7" cy="13.8" r="1.1" fill="${p.pele}"/>
-    <circle cx="13.4" cy="15.2" r="1.1" fill="${p.sabia}" opacity="0.45"/>
-    <ellipse cx="15" cy="8.6" rx="10" ry="2.6" fill="${p.pasto}"/>
-    <rect x="10.5" y="2" width="11" height="7" rx="3" fill="${p.pasto}"/>
-    <rect x="10.5" y="6.2" width="11" height="2" fill="${p.madeira}"/>
-  `);
+function misturar(a: number, b: number, k: number): number {
+  return a + (b - a) * k;
 }
 
-function imagem(conteudoSvg: string): HTMLImageElement {
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(conteudoSvg)}`;
-  return img;
+/** Tronquinho para sentar (aparece aos poucos). */
+function toco(ctx: Ctx, p: Paleta, q: QuadroMascote, topoY: number, lado: boolean) {
+  if (q.toco < 0.02) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, q.toco);
+  const cx = lado ? 2 : 0;
+  retangulo(ctx, cx - 5, topoY, 10, -topoY, 1.5, p.madeira);
+  elipse(ctx, cx, topoY, 5, 1.6, p.madeiraEscura);
+  elipse(ctx, cx, topoY, 3, 0.8, p.madeira);
+  ctx.restore();
 }
 
-export function criarSprites(p: Paleta): Sprites {
-  return { baixo: imagem(frente(p)), cima: imagem(costas(p)), lado: imagem(lado(p)) };
+function pernas(ctx: Ctx, p: Paleta, q: QuadroMascote, vista: Vista, quadrilY: number) {
+  if (vista === "lado") {
+    // Perna de trás (mais escura) e da frente balançam em sentidos opostos;
+    // sentado ou agachado, o pé vai para a frente.
+    const frente = 8 - q.perna;
+    for (const tras of [true, false]) {
+      const quadrilX = tras ? 1.8 : -0.8;
+      const balanco = tras ? -q.passo * 2.6 : q.passo * 2.6;
+      const peX = (tras ? 2.2 : -1.8) + balanco - frente * 1.1 - (tras ? 0 : q.abertura * 0.5);
+      const levanta = Math.max(0, tras ? q.passo : -q.passo) * 1.6;
+      membro(ctx, quadrilX, quadrilY, peX, -2 - levanta, 4, tras ? p.tinta : p.madeiraEscura);
+      elipse(ctx, peX - 1.2, -1.3 - levanta, 2.6, 1.4, p.tinta);
+    }
+    return;
+  }
+  for (const s of [-1, 1]) {
+    const levanta = Math.max(0, s * q.passo) * 2;
+    const peX = s * (2.8 + q.abertura);
+    membro(ctx, s * 2.8, quadrilY, peX, -2 - levanta, 4, p.madeiraEscura);
+    if (vista === "frente") elipse(ctx, peX, -1.2 - levanta, 2.3, 1.4, p.tinta);
+  }
 }
 
-/** Promessa resolvida quando todos os sprites podem ser desenhados. */
-export function spritesProntos(sprites: Sprites): Promise<void> {
-  return Promise.all(Object.values(sprites).map((img) => img.decode())).then(() => undefined);
+function binoculoDeFrente(ctx: Ctx, p: Paleta, cx: number, cy: number) {
+  retangulo(ctx, cx - 3.4, cy - 1.5, 6.8, 3, 1.2, p.tinta);
+  for (const s of [-1, 1]) {
+    elipse(ctx, cx + s * 2.2, cy + 1.1, 2.1, 2.1, p.tinta);
+    elipse(ctx, cx + s * 2.2, cy + 1.1, 0.9, 0.9, p.neblina);
+  }
+}
+
+function chapeu(ctx: Ctx, p: Paleta, cabecaY: number, lado: boolean) {
+  elipse(ctx, lado ? -1 : 0, cabecaY - 3.9, lado ? 10 : 11, lado ? 2.6 : 3, p.pasto);
+  retangulo(ctx, -5.8, cabecaY - 10.5, 11.6, 7, 3, p.pasto);
+  ctx.fillStyle = p.madeira;
+  ctx.fillRect(-5.8, cabecaY - 6.3, 11.6, 2);
+}
+
+function olho(ctx: Ctx, p: Paleta, x: number, y: number, piscando: boolean) {
+  if (piscando) membro(ctx, x - 1, y, x + 1, y, 0.7, p.tinta);
+  else elipse(ctx, x, y, 1, 1.1, p.tinta);
+}
+
+function bochecha(ctx: Ctx, p: Paleta, x: number, y: number) {
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  elipse(ctx, x, y, 1.1, 1.1, p.sabia);
+  ctx.restore();
+}
+
+/**
+ * Desenha o mascote com os pés em (x, y) px do canvas, para um tile de `t` px.
+ * A elevação da plataforma já deve vir somada em `y` por quem chama.
+ */
+export function desenharMascote(
+  ctx: Ctx,
+  p: Paleta,
+  t: number,
+  x: number,
+  y: number,
+  direcao: Direcao,
+  q: QuadroMascote,
+) {
+  const vista: Vista = direcao === "baixo" ? "frente" : direcao === "cima" ? "costas" : "lado";
+  const lado = vista === "lado";
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(t / 32, t / 32);
+  if (direcao === "direita") ctx.scale(-1, 1);
+
+  // Sombra no chão (encolhe um pouco quando o corpo sobe no passo).
+  elipse(ctx, 0, -0.4, (lado ? 8 : 9) - q.sobe * 0.6, 2.4, p.sombra);
+
+  const quadrilY = -1 - q.perna;
+  toco(ctx, p, q, quadrilY + 1, lado);
+  pernas(ctx, p, q, vista, quadrilY);
+
+  // Tronco a partir do quadril: sobe no passo, respira parado e inclina agachado.
+  ctx.save();
+  ctx.translate(0, quadrilY);
+  if (lado) ctx.rotate(-q.inclinar);
+  const baseTronco = 2 - q.sobe;
+  const topoTronco = baseTronco - 13 - q.respira * 0.45;
+  const cabecaY = topoTronco - 4.5 + q.respira * 0.15 + (lado ? 0 : q.inclinar * 8);
+  const ombroY = topoTronco + 2.6;
+  const peitoY = topoTronco + 8;
+
+  if (lado) {
+    retangulo(ctx, 3, topoTronco + 1.5, 5, 10, 2.5, p.terracota); // mochila
+    retangulo(ctx, -6, topoTronco, 12, baseTronco - topoTronco, 5, p.folha600);
+    membro(ctx, 1.5, topoTronco + 1, -3.5, peitoY - 1, 0.8, p.tinta); // alça do binóculo
+  } else {
+    retangulo(ctx, -8, topoTronco, 16, baseTronco - topoTronco, 5, p.folha600);
+    if (vista === "costas") {
+      retangulo(ctx, -5.5, topoTronco + 1.5, 11, 10, 3, p.terracota);
+      retangulo(ctx, -4, topoTronco + 6, 8, 3.5, 1.5, p.terracotaEscura);
+    } else {
+      const alcaY = misturar(peitoY - 1.5, cabecaY + 3, q.bracos);
+      membro(ctx, -5.5, topoTronco + 1, 0, alcaY, 0.8, p.tinta);
+      membro(ctx, 5.5, topoTronco + 1, 0, alcaY, 0.8, p.tinta);
+    }
+  }
+
+  // Binóculo: no peito; sobe até os olhos junto com os braços.
+  const binoX = lado ? misturar(-4.5, -8, q.bracos) : 0;
+  const binoY = misturar(peitoY, cabecaY + 0.6, q.bracos);
+  const erguido = q.bracos >= 0.5;
+
+  const desenharBracos = () => {
+    // De frente/costas, os dois braços; de lado, só o mais perto.
+    for (const s of lado ? [0] : [-1, 1]) {
+      const ombroX = lado ? -0.5 : s * 7.2;
+      const descidoX = lado ? -1 - q.passo * 2.6 : s * 8.6;
+      const descidoY = ombroY + 8 + (lado ? 0 : s * q.passo * 1.2);
+      const erguidoX = lado ? binoX + 1.5 : s * (vista === "costas" ? 6 : 3.2);
+      const erguidoY = lado ? binoY + 1.5 : cabecaY + 2.2;
+      const maoX = misturar(descidoX, erguidoX, q.bracos);
+      const maoY = misturar(descidoY, erguidoY, q.bracos);
+      membro(ctx, ombroX, ombroY, maoX, maoY, 4, p.folha700);
+      elipse(ctx, maoX, maoY, 1.7, 1.7, p.pele);
+    }
+  };
+
+  if (vista === "costas") {
+    desenharBracos();
+    elipse(ctx, 0, cabecaY, 6.5, 6.5, p.madeiraEscura);
+    chapeu(ctx, p, cabecaY, false);
+  } else {
+    if (!erguido) binoculoDeFrente(ctx, p, binoX, binoY);
+    elipse(ctx, 0, cabecaY, 6.5, 6.5, p.pele);
+    if (lado) {
+      // Cabelo na nuca, olho, nariz e bochecha.
+      ctx.fillStyle = p.madeiraEscura;
+      ctx.beginPath();
+      ctx.moveTo(1, cabecaY - 5.5);
+      ctx.quadraticCurveTo(6.5, cabecaY - 4.5, 6, cabecaY + 1.5);
+      ctx.quadraticCurveTo(4, cabecaY - 0.5, 1, cabecaY - 0.5);
+      ctx.fill();
+      olho(ctx, p, -3.6, cabecaY + 0.5, q.piscando);
+      elipse(ctx, -6.3, cabecaY + 1.3, 1.1, 1.1, p.pele);
+      bochecha(ctx, p, -2.6, cabecaY + 2.7);
+    } else {
+      olho(ctx, p, -2.4, cabecaY + 0.5, q.piscando);
+      olho(ctx, p, 2.4, cabecaY + 0.5, q.piscando);
+      ctx.strokeStyle = p.tinta;
+      ctx.lineWidth = 0.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-1.8, cabecaY + 3.3);
+      ctx.quadraticCurveTo(0, cabecaY + 4.5, 1.8, cabecaY + 3.3);
+      ctx.stroke();
+      bochecha(ctx, p, -4.2, cabecaY + 2.5);
+      bochecha(ctx, p, 4.2, cabecaY + 2.5);
+    }
+    chapeu(ctx, p, cabecaY, lado);
+    if (erguido) {
+      if (lado) {
+        retangulo(ctx, binoX - 2.5, binoY - 1.6, 6, 3.2, 1.2, p.tinta);
+        elipse(ctx, binoX - 2.6, binoY, 1, 1.5, p.neblina);
+      } else {
+        binoculoDeFrente(ctx, p, binoX, binoY);
+      }
+    }
+    desenharBracos();
+  }
+
+  ctx.restore();
+  ctx.restore();
 }
 
 /** Balão de "!" sobre o personagem; `escala` 0..1 para o "pop". */

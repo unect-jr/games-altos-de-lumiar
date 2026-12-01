@@ -563,7 +563,7 @@ function bandeirinha(ctx: Ctx, p: Paleta, px: number, py: number, t: number) {
   circulo(ctx, mx, py + t * 0.52, t * 0.035, p.madeiraEscura);
 }
 
-type Casa = { x: number; y: number };
+export type Casa = { x: number; y: number };
 
 const VIZINHOS: Casa[] = [
   { x: 0, y: -1 },
@@ -581,21 +581,30 @@ function vizinho(x: number, y: number, filtro: (vx: number, vy: number) => boole
 }
 
 /**
+ * Tile ao lado do ponto para onde o mascote olha: a estrutura (comedouro,
+ * bebedouro, hide) ou a água (deck). A plataforma fica no próprio tile: null.
+ */
+export function estruturaDoPonto(tipo: TipoPonto, x: number, y: number): Casa | null {
+  if (tipo === "plataforma") return null;
+  if (tipo === "deck") return vizinho(x, y, (vx, vy) => ehLago(tileEm(vx, vy)) || tileEm(vx, vy) === "rio");
+  return vizinho(x, y, (vx, vy) => {
+    const tipoVizinho = tileEm(vx, vy);
+    return !podeAndar(vx, vy) && !ehLago(tipoVizinho) && !ehRio(tipoVizinho) && tipoVizinho !== "sede";
+  });
+}
+
+/**
  * Desenha a estrutura do ponto. Plataforma fica no próprio tile (o mascote sobe);
  * comedouro, bebedouro e hide ficam num tile bloqueado ao lado (o mascote para em
  * frente); o deck sai do ponto para a água.
  */
 function desenharPonto(ctx: Ctx, p: Paleta, tipo: TipoPonto, x: number, y: number, t: number) {
+  const ao = estruturaDoPonto(tipo, x, y);
   if (tipo === "plataforma") {
     plataforma(ctx, p, x * t, y * t, t);
   } else if (tipo === "deck") {
-    const agua = vizinho(x, y, (vx, vy) => ehLago(tileEm(vx, vy)) || tileEm(vx, vy) === "rio");
-    deck(ctx, p, x, y, agua, t);
+    deck(ctx, p, x, y, ao, t);
   } else {
-    const ao = vizinho(x, y, (vx, vy) => {
-      const tipoVizinho = tileEm(vx, vy);
-      return !podeAndar(vx, vy) && !ehLago(tipoVizinho) && !ehRio(tipoVizinho) && tipoVizinho !== "sede";
-    });
     const casa = ao ?? { x, y };
     // Clareira no chão para a estrutura não brigar com a vegetação.
     elipse(ctx, casa.x * t + t / 2, casa.y * t + t * 0.7, t * 0.46, t * 0.3, p.trilha);

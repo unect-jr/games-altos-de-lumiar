@@ -73,10 +73,10 @@ Ler: `docs/frontend.md` §5.
 
 ### Fase 4 — Mascote animado
 Ler: `docs/frontend.md` §5 (Mascote).
-- [ ] Trocar o explorador em `game/sprites.ts` por um **mascote animado** (desenhado por código): 4 direções, ciclo de caminhada de 4 quadros, respiração parado.
-- [ ] Poses por ponto: subir (plataforma), sentar (comedouro/hide/bebedouro), agachar olhando a água (deck); pose com binóculo.
-- [ ] Transições suaves entre andar e parar.
-- [ ] `npm run build`.
+- [x] Trocar o explorador em `game/sprites.ts` por um **mascote animado** (desenhado por código): 4 direções, ciclo de caminhada de 4 quadros, respiração parado.
+- [x] Poses por ponto: subir (plataforma), sentar (comedouro/hide/bebedouro), agachar olhando a água (deck); pose com binóculo.
+- [x] Transições suaves entre andar e parar.
+- [x] `npm run build`.
 
 ### Fase 5 — Avistamento, binóculo e identificação
 Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
@@ -123,3 +123,4 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 | 30/11/2026 | 1 | Tipos v2, `sites.ts` (3 sites, 7 pontos do Refúgio), `avesDoPonto` + `sortearAveDoPonto`, `PONTOS_RARIDADE`, store com perfil/site/partida (perfil e site no `localStorage`; público define a dificuldade) | `feat: dados e estado da v2` |
 | 30/11/2026 | 2 | Rotas `/sites`, `/perfil`, `/menu`, `/ranking` (placeholder até a fase 6); `Inicio` só com "Toque para começar" → `/sites`; `CabecalhoFoto` e `FotoFundo` reaproveitáveis; `Site.foto` (só o Refúgio tem foto); menu com Passeio em destaque, Álbum/Ranking e Treinos; voltar dos jogos leva ao `/menu` | `feat: entrada da v2 (site, perfil e menu)` |
 | 30/11/2026 | 3 | Mapa novo 24×16 (só trilha/ponte/início/pontos andáveis); rio, ponte, pedra, mata e desenho por tipo de ponto (plataforma no tile; comedouro, bebedouro e hide no tile vizinho; deck até a água) com bandeirinha; encontros por tile removidos; `game/caminho.ts` (BFS) + `irPara` no engine: toque/clique leva o mascote pela trilha, com marquinha do destino; plaquinha com o nome ao parar num ponto (registra `visitarPonto`); balão "!" guardado em `sprites.ts` para a fase 5 | `feat: mapa do site com trilhas e pontos` |
+| 30/11/2026 | 4 | Mascote desenhado direto no Canvas (`sprites.ts`): 4 direções, caminhada em 4 quadros, respiração e piscada parado; `game/mascote.ts` com poses que se misturam suavemente (subir na plataforma, sentar num tronquinho, agachar no deck, binóculo via `definirPose(anim, pose, true)` para a fase 5); ao parar num ponto o mascote se vira para a estrutura/água (`estruturaDoPonto` em `tiles.ts`) | `feat: mascote animado` |
