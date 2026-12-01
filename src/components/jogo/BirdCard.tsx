@@ -16,7 +16,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 /** Cartão com nome popular, nome científico e curiosidade da ave. */
 export function BirdCard({ ave, chamada, children, className = "" }: BirdCardProps) {
   return (
-    <article className={`rounded-cartao bg-creme-50 p-5 shadow-cartao ${className}`}>
+    <article className={`painel rounded-cartao p-5 ${className}`}>
       {chamada && <p className="text-corpo font-semibold text-tinta-suave">{chamada}</p>}
       <motion.h2
         initial={{ opacity: 0, x: -24 }}

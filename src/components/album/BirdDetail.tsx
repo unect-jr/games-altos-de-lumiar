@@ -20,7 +20,7 @@ export function BirdDetail({ ave, onFechar }: BirdDetailProps) {
 
   return (
     <Modal rotulo={`Cartão: ${ave.nomePopular}`} onFechar={onFechar}>
-      <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-cartao bg-linear-to-b from-neblina to-creme-100">
+      <div className="palco flex aspect-[4/3] items-center justify-center overflow-hidden rounded-cartao">
         <img
           src={fotoFalhou ? PLACEHOLDER_AVE : fotoDe(ave)}
           alt={`Foto de ${ave.nomePopular}`}
@@ -38,7 +38,7 @@ export function BirdDetail({ ave, onFechar }: BirdDetailProps) {
               {ave.habitats.map((habitat) => (
                 <span
                   key={habitat}
-                  className="rounded-full bg-folha-600 px-3 py-1 font-titulo text-corpo font-semibold text-creme-50"
+                  className="selo rounded-full bg-folha-600 px-3 py-1 font-titulo text-corpo font-semibold text-creme-50"
                 >
                   {ROTULO_HABITAT[habitat]}
                 </span>
@@ -47,7 +47,7 @@ export function BirdDetail({ ave, onFechar }: BirdDetailProps) {
           </div>
           <div>
             <dt className="text-corpo font-semibold text-tinta-suave">Raridade</dt>
-            <dd className="mt-1 inline-flex items-center gap-2 rounded-full bg-creme-200 px-3 py-1">
+            <dd className="selo mt-1 inline-flex items-center gap-2 rounded-full bg-creme-200 px-3 py-1">
               <span className="flex text-pasto" aria-hidden>
                 {[1, 2, 3].map((n) => (
                   <IconEstrela key={n} cheia={n <= estrelas} className="size-5" />

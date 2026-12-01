@@ -48,11 +48,11 @@ export function DifficultyPicker({ valor, onChange }: DifficultyPickerProps) {
             animate={{ opacity: 1, y: 0 }}
             whileTap={{ scale: 0.96 }}
             transition={{ duration: 0.3, delay: 0.06 * i, ease: [0.22, 1, 0.36, 1] }}
-            className={`flex min-h-toque items-center gap-3 rounded-cartao px-5 py-4 text-left shadow-botao transition-colors duration-200 sm:flex-col sm:items-start ${
-              ativo ? "bg-mata-900 text-creme-50 ring-4 ring-canario" : "bg-creme-50 text-mata-900"
+            className={`botao-cartoon flex min-h-toque items-center gap-3 rounded-cartao px-5 py-4 text-left transition-colors duration-200 sm:flex-col sm:items-start ${
+              ativo ? "bg-mata-700 text-creme-50 outline-4 outline-offset-2 outline-canario" : "bg-creme-50 text-mata-900"
             }`}
           >
-            <span aria-hidden className="flex gap-0.5 text-canario">
+            <span aria-hidden className="flex gap-0.5 text-canario [filter:drop-shadow(0_1.5px_0_var(--color-tinta))]">
               {ORDEM.map((_, j) => (
                 <IconEstrela key={j} cheia={j <= i} className="size-6" />
               ))}

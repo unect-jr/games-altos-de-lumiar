@@ -20,7 +20,7 @@ export function Sites() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="fundo-campo flex min-h-dvh flex-col">
       <CabecalhoFoto sobretitulo="Altos de Lumiar" titulo="Escolha o site" />
       <main className="pb-safe px-safe relative mx-auto -mt-4 w-full max-w-conteudo flex-1">
         <ul className="grid gap-4 sm:grid-cols-3">
@@ -50,21 +50,35 @@ function CartaoSite({ site, onEscolher }: { site: Site; onEscolher: () => void }
       aria-disabled={!jogavel}
       aria-label={jogavel ? `Explorar o ${site.nome}` : `${site.nome}: em breve`}
       whileTap={jogavel ? { scale: 0.96 } : undefined}
-      className={`relative flex min-h-44 w-full flex-col justify-end overflow-hidden rounded-cartao p-5 text-left text-creme-50 shadow-cartao ${
-        jogavel ? "bg-mata-700 ring-4 ring-canario" : "cursor-default bg-mata-900/70"
+      className={`relative flex min-h-48 w-full flex-col justify-end overflow-hidden rounded-cartao p-4 text-left text-creme-50 ${
+        jogavel ? "botao-cartoon bg-mata-700 outline-4 outline-offset-2 outline-canario" : "cursor-default border-3 border-tinta bg-mata-900"
       }`}
     >
-      <FotoFundo src={site.foto} alt="" />
-      <div className="absolute inset-0 bg-linear-to-t from-mata-950/90 via-mata-900/40 to-transparent" />
-      <span className="relative font-titulo text-subtitulo font-semibold drop-shadow">{site.nome}</span>
+      <img
+        src={site.arte}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className={`absolute inset-0 size-full object-cover ${jogavel ? "" : "brightness-75 grayscale-[60%]"}`}
+      />
+      <div className="absolute inset-0 bg-linear-to-t from-mata-950/85 via-mata-900/10 to-transparent" />
+      {site.foto && (
+        // foto real do lodge como "polaroid" presa no canto
+        <span className="absolute top-3 right-3 h-20 w-24 rotate-6 border-3 border-tinta bg-creme-50 p-1 pb-3 shadow-[0_4px_0_var(--color-tinta)]">
+          <span className="relative block size-full overflow-hidden bg-mata-700">
+            <FotoFundo src={site.foto} alt="" />
+          </span>
+        </span>
+      )}
+      <span className="titulo-jogo relative text-subtitulo [-webkit-text-stroke-width:4px]">{site.nome}</span>
       <span className="relative mt-3 inline-flex items-center gap-2 self-start">
         {jogavel ? (
-          <span className="inline-flex min-h-12 items-center gap-1 rounded-full bg-canario px-4 font-titulo text-botao font-semibold text-mata-950">
+          <span className="selo inline-flex min-h-12 items-center gap-1 rounded-full bg-canario px-4 font-titulo text-botao font-semibold text-mata-950 [text-shadow:none]">
             Explorar
             <IconAvancar className="size-6" />
           </span>
         ) : (
-          <span className="inline-flex min-h-10 items-center gap-2 rounded-full bg-creme-50/20 px-4 font-titulo text-corpo font-semibold">
+          <span className="selo inline-flex min-h-10 items-center gap-2 rounded-full bg-creme-100 px-4 font-titulo text-corpo font-semibold text-mata-900">
             <IconEmBreve className="size-5" />
             Em breve
           </span>

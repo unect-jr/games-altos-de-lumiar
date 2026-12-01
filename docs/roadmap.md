@@ -98,7 +98,7 @@ Ler: `docs/produto.md` §6 (Passeio) e `docs/frontend.md` §5 e §8.
 - [x] Revisar animações, estados de erro de áudio/imagem, acessibilidade e textos.
 - [x] `npm run build` + `npm run lint` sem erros; atualizar `docs/frontend.md` §12 se algo mudar.
 - [x] Roteiro curto da demo (5 min) no fim deste arquivo.
-- [ ] Deploy na Vercel. (`vercel.json` pronto; falta conectar o repositório na Vercel.)
+- [x] Deploy na Vercel (feito pelo Nuno).
 
 ### Fase 8 — Identidade do cliente *(só se chegarem os arquivos)*
 - [ ] Aplicar logo, cores, fontes e peças do jogo atual do cliente (botões, placas, tábuas) a partir de `public/marca/`.
@@ -120,9 +120,9 @@ Arte nossa em SVG (contorno grosso, sombreado em 2 tons, brilho), em `public/art
 - [x] Bug: mapa escuro e sem mascote no começo (dt negativo no 1º quadro quebrava o loop do Canvas).
 - [x] Passeio: sprites do mapa (`public/arte/mapa/`: 3 árvores, 2 moitas, pedra, sede, plataforma, comedouro, bebedouro, hide, marcador) carregados por `game/arte.ts`; chão orgânico em `tiles.ts` (trilha contínua, lago/rio com areia e contorno, vitórias-régias, campo, jardim, ponte e deck de tábuas); objetos ordenados pela base.
 - [x] Mascote com contorno de adesivo, cabeça e olhos maiores, roupa laranja (contraste com a grama).
-- [ ] HUD do Passeio, botões, placas e painéis de madeira com a mesma linguagem.
-- [ ] Telas de entrada (início, sites, perfil, menu) com ilustrações.
-- [ ] Quiz (identificação), álbum e ranking.
+- [x] HUD do Passeio, botões, placas e painéis de madeira com a mesma linguagem (utilitários `painel`, `botao-cartoon`, `selo`, `palco`, `fundo-campo` em `index.css`).
+- [x] Telas de entrada (início, sites, perfil, menu) com ilustrações (`public/arte/ui/`, `public/arte/sites/`, componente `Arte`).
+- [x] Quiz (identificação), álbum e ranking.
 
 ## 5. Pendências do cliente (bloqueiam o produto final, não o protótipo)
 - [ ] Mapas do topógrafo dos 3 sites (trilhas, coordenadas e nomes corrigidos com o André).
@@ -150,6 +150,7 @@ Arte nossa em SVG (contorno grosso, sombreado em 2 tons, brilho), em `public/art
 | 30/11/2026 | 8 (parcial) | Sem arquivos do cliente: só a estrutura de áudio. `data/marca.ts` com música e 5 falas do Peter (boas-vindas, passeio, ave avistada, acertou, fim), todas `null`; `lib/trilhaSonora.ts` no mesmo AudioContext (liberado no "Toque para começar"), volumes em `localStorage`, segue o botão de som; falas ligadas no Provider e no Passeio; `VolumesTrilha` no menu | `feat: estrutura de música e narração` |
 | 30/11/2026 | 9 | Visual cinematográfico no estilo do jogo do Peter, todo provisório em código: cenário em camadas, partículas, cortina de folhas, abertura com passarinho, narrador com balão, Passeio com câmera de cinema e ave chegando voando, revelação no acerto, sons sintetizados | `feat: visual cinematográfico` |
 | 30/11/2026 | 10 (parcial) | Bug do mapa escuro corrigido; mapa ilustrado com sprites SVG próprios e chão orgânico; mascote com contorno cartoon | `feat: mapa ilustrado e mascote cartoon` |
+| 01/12/2026 | 10 | 12 ilustrações SVG de interface (mascote, binóculo, álbum, troféu, medalha, criança, adulto, ideia…) e 3 cenas de site; linguagem cartoon (contorno, sombra dura, brilho) em botões, cartões, HUD do Passeio, D-pad, identificação, álbum, ranking e resumo; foto do lodge vira polaroid no cartão do Refúgio | `feat: interface cartoon` |
 
 ## 8. Roteiro da demo (5 min)
 Antes: tablet carregado, volume ligado, `localStorage` limpo (aba anônima) para começar do zero.

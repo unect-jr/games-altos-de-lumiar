@@ -13,7 +13,7 @@ export function VolumesTrilha() {
   return (
     <section
       aria-labelledby="titulo-volumes"
-      className="flex flex-col gap-2 rounded-cartao bg-creme-50 p-4 shadow-cartao"
+      className="painel flex flex-col gap-2 rounded-cartao p-4"
     >
       <h2 id="titulo-volumes" className="font-titulo text-botao font-semibold text-mata-900">
         Sons

@@ -5,6 +5,7 @@ import { AveCartoon } from "../components/cena/AveCartoon";
 import { Paisagem } from "../components/cena/Paisagem";
 import { Particulas } from "../components/cena/Particulas";
 import { Placa } from "../components/cena/Placa";
+import { Arte } from "../components/ui/Arte";
 import { getAudioContext } from "../lib/audio";
 import { sfx } from "../lib/sfx";
 import { useSessao } from "../store/sessao";
@@ -83,6 +84,17 @@ export function Inicio() {
             <AveCartoon voando={!pousou || saindo} />
           </motion.div>
         </Placa>
+      </motion.div>
+
+      {/* Mascote chega andando e acena */}
+      <motion.div
+        aria-hidden
+        className="absolute bottom-[max(1.5rem,5vh)] left-[max(1rem,6vw)] z-10 w-[clamp(5.5rem,14vw,9rem)]"
+        initial={{ x: "-60vw", opacity: 0 }}
+        animate={saindo ? { x: "-60vw", opacity: 0 } : { x: 0, opacity: 1, y: [0, -8, 0, -8, 0] }}
+        transition={saindo ? { duration: 0.6, ease: [0.55, 0, 0.8, 0.2] } : { duration: 1.4, delay: 3, ease: EASE }}
+      >
+        <Arte nome="mascote" className="anim-flutuar w-full" />
       </motion.div>
 
       {/* Chamada para tocar */}

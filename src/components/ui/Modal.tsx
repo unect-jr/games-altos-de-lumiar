@@ -39,13 +39,13 @@ export function Modal({ rotulo, onFechar, children }: ModalProps) {
         initial={{ opacity: 0, scale: 0.92, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="relative max-h-[90dvh] overflow-y-auto rounded-cartao bg-creme-100 p-3 shadow-cartao [touch-action:pan-y]"
+        className="painel relative max-h-[90dvh] overflow-y-auto rounded-cartao bg-creme-100 p-3 [touch-action:pan-y]"
       >
         <button
           type="button"
           onClick={onFechar}
           aria-label="Fechar"
-          className="absolute top-3 right-3 z-10 flex size-toque items-center justify-center rounded-full bg-mata-900 text-creme-50 shadow-botao active:shadow-botao-pressionado"
+          className="botao-cartoon absolute top-3 right-3 z-10 flex size-toque items-center justify-center rounded-full bg-terracota text-creme-50"
         >
           <IconFechar className="size-7" />
         </button>

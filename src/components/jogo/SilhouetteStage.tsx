@@ -31,7 +31,7 @@ export function SilhouetteStage({ ave, revelada, voou = false, children, classNa
 
   return (
     <div
-      className={`relative flex min-h-0 items-center justify-center overflow-hidden rounded-cartao bg-linear-to-b from-neblina to-creme-100 shadow-cartao ${className}`}
+      className={`palco relative flex min-h-0 items-center justify-center overflow-hidden rounded-cartao ${className}`}
     >
       {/* rótulo genérico até revelar; o nome só entra depois */}
       <div

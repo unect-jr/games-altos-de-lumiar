@@ -41,10 +41,8 @@ export function DPad({ onSegurar, onSoltar, className = "" }: DPadProps) {
           key={direcao}
           type="button"
           aria-label={rotulo}
-          className={`${posicao} flex items-center justify-center rounded-botao text-mata-900 transition-[transform,box-shadow] duration-150 ease-suave [touch-action:none] ${
-            apertado === direcao
-              ? "translate-y-1 bg-creme-100 shadow-botao-pressionado"
-              : "bg-creme-50/90 shadow-botao"
+          className={`${posicao} madeira flex items-center justify-center rounded-botao transition-[translate,box-shadow] duration-150 ease-suave [touch-action:none] ${
+            apertado === direcao ? "translate-y-1 shadow-none brightness-110" : ""
           }`}
           onPointerDown={(e: PointerEvent<HTMLButtonElement>) => {
             e.preventDefault();

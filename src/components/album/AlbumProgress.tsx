@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { fraseProgresso, type ProgressoAlbum } from "../../album/titulos";
-import { IconTitulo } from "../ui/icons";
+import { Arte } from "../ui/Arte";
 
 type AlbumProgressProps = { progresso: ProgressoAlbum };
 
@@ -8,11 +8,9 @@ type AlbumProgressProps = { progresso: ProgressoAlbum };
 export function AlbumProgress({ progresso }: AlbumProgressProps) {
   const { descobertas, total, fracao, titulo } = progresso;
   return (
-    <section aria-label="Progresso do álbum" className="rounded-cartao bg-mata-900 p-4 text-creme-50 shadow-cartao">
+    <section aria-label="Progresso do álbum" className="madeira rounded-cartao p-4 pt-3">
       <div className="flex items-center gap-3">
-        <span className="flex size-toque shrink-0 items-center justify-center rounded-full bg-canario text-mata-950">
-          <IconTitulo className="size-8" />
-        </span>
+        <Arte nome="album" className="anim-flutuar -my-3 size-20 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-corpo text-creme-200">Seu título</p>
           <motion.p
@@ -20,7 +18,7 @@ export function AlbumProgress({ progresso }: AlbumProgressProps) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="truncate font-titulo text-subtitulo font-semibold text-canario"
+            className="titulo-jogo truncate text-subtitulo text-canario [-webkit-text-stroke-width:4px]"
           >
             {titulo}
           </motion.p>
@@ -36,10 +34,10 @@ export function AlbumProgress({ progresso }: AlbumProgressProps) {
         aria-valuemax={total}
         aria-valuenow={descobertas}
         aria-label="Aves descobertas"
-        className="mt-3 h-4 overflow-hidden rounded-full bg-mata-950/60"
+        className="mt-3 h-5 overflow-hidden rounded-full border-3 border-tinta bg-mata-950/60"
       >
         <motion.div
-          className="h-full origin-left rounded-full bg-folha-400"
+          className="h-full origin-left rounded-full bg-folha-400 shadow-[inset_0_3px_0_rgb(255_255_255/0.45)]"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: fracao }}
           transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}

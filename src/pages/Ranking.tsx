@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
 import { useNavigate } from "react-router";
 import { Button } from "../components/ui/Button";
-import { IconPasseio, IconRanking } from "../components/ui/icons";
+import { Arte } from "../components/ui/Arte";
+import { IconPasseio } from "../components/ui/icons";
 import { ordenarRanking, rankingDemo } from "../data/rankingDemo";
 import { getSite, SITE_PADRAO } from "../data/sites";
 import { GameShell } from "../layouts/GameShell";
@@ -26,11 +27,9 @@ export function Ranking() {
   return (
     <GameShell titulo={`Ranking · ${site.nome}`}>
       <div className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex items-center gap-3 rounded-cartao bg-mata-900 p-3 text-creme-50 shadow-cartao">
-          <span className="flex size-toque shrink-0 items-center justify-center rounded-full bg-canario text-mata-950">
-            <IconRanking className="size-8" />
-          </span>
-          <p className="text-corpo">
+        <div className="madeira flex items-center gap-3 rounded-cartao p-3 pl-2">
+          <Arte nome="ranking" className="anim-flutuar -my-4 size-20 shrink-0" />
+          <p className="font-titulo text-botao font-semibold">
             {recorde
               ? `Seu melhor passeio: ${recorde.aves} ${recorde.aves === 1 ? "ave" : "aves"} e ★ ${recorde.pontos} pontos.`
               : "Faça um passeio e encerre para entrar no ranking!"}
@@ -45,12 +44,12 @@ export function Ranking() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.05 * i, ease: EASE }}
               aria-current={linha.jogador ? "true" : undefined}
-              className={`flex items-center gap-3 rounded-botao p-2 pr-4 shadow-cartao ${
-                linha.jogador ? "bg-folha-400/30 ring-4 ring-folha-400 ring-inset" : "bg-creme-50"
+              className={`painel flex items-center gap-3 rounded-botao p-2 pr-4 ${
+                linha.jogador ? "bg-[#e6f6d2] outline-4 outline-offset-2 outline-folha-500" : ""
               }`}
             >
               <span
-                className={`flex size-12 shrink-0 items-center justify-center rounded-full font-titulo text-botao font-bold ${
+                className={`selo flex size-12 shrink-0 items-center justify-center rounded-full font-titulo text-botao font-bold ${
                   PODIO[i] ?? "bg-creme-100 text-mata-900"
                 }`}
               >
@@ -74,7 +73,7 @@ export function Ranking() {
           <Button onClick={() => navigate("/passeio")}>
             <IconPasseio className="size-7" /> Passear
           </Button>
-          <p className="text-corpo text-tinta-suave">Ranking de demonstração: os outros nomes são de mentirinha.</p>
+          <p className="selo rounded-full bg-creme-50 px-4 py-1 text-corpo text-tinta-suave">Ranking de demonstração: os outros nomes são de mentirinha.</p>
         </div>
       </div>
     </GameShell>

@@ -24,7 +24,7 @@ function SeloRaridade({ raridade, apagado }: { raridade: Raridade; apagado: bool
         apagado ? "text-tinta-suave" : "text-mata-900"
       }`}
     >
-      <span className={`flex ${apagado ? "text-tinta-suave/60" : "text-pasto"}`} aria-hidden>
+      <span className={`flex ${apagado ? "text-tinta-suave/60" : "text-canario [filter:drop-shadow(0_1.5px_0_var(--color-tinta))]"}`} aria-hidden>
         {[1, 2, 3].map((n) => (
           <IconEstrela key={n} cheia={n <= ESTRELAS_RARIDADE[raridade]} className="size-4" />
         ))}
@@ -48,9 +48,9 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={entrada}
-        className="flex h-full flex-col rounded-cartao bg-creme-100 p-2 ring-2 ring-creme-200 ring-inset"
+        className="flex h-full flex-col rounded-cartao border-3 border-dashed border-tinta/40 bg-creme-100/80 p-2"
       >
-        <div aria-hidden className="relative flex aspect-square items-center justify-center rounded-botao bg-neblina/40">
+        <div aria-hidden className="relative flex aspect-square items-center justify-center rounded-botao border-2 border-tinta/30 bg-neblina/40">
           {src ? (
             <img
               src={src}
@@ -63,7 +63,7 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
           ) : (
             <IconSilhueta className="size-4/5 text-mata-950/40" />
           )}
-          <span className="absolute font-titulo text-display font-bold text-mata-900">?</span>
+          <span className="titulo-jogo absolute text-display">?</span>
         </div>
         <p aria-hidden className="mt-2 text-center font-titulo text-botao font-semibold text-tinta-suave">
           ???
@@ -82,9 +82,9 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
       animate={nova ? { opacity: 1, rotateY: 0 } : { opacity: 1, y: 0 }}
       transition={nova ? { duration: 0.45, delay: 0.3 + 0.12 * indice, ease: EASE } : entrada}
       whileTap={{ scale: 0.96 }}
-      className="relative flex h-full w-full flex-col rounded-cartao bg-creme-50 p-2 text-left shadow-cartao ring-2 ring-folha-400 ring-inset"
+      className="painel botao-cartoon relative flex h-full w-full flex-col rounded-cartao p-2 text-left"
     >
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-botao bg-linear-to-b from-neblina to-creme-100">
+      <div className="palco flex aspect-square items-center justify-center overflow-hidden rounded-botao shadow-none">
         <img
           src={imagemFalhou ? PLACEHOLDER_AVE : fotoDe(ave)}
           alt=""
@@ -101,7 +101,7 @@ export function AlbumSlot({ ave, descoberta, nova, indice, onAbrir }: AlbumSlotP
       {nova && (
         <span
           aria-hidden
-          className="absolute -top-2 -right-2 inline-flex items-center gap-1 rounded-full bg-canario px-3 py-1 font-titulo text-corpo font-semibold text-mata-950 shadow-botao"
+          className="selo absolute -top-2 -right-2 inline-flex rotate-6 items-center gap-1 rounded-full bg-canario px-3 py-1 font-titulo text-corpo font-semibold text-mata-950"
         >
           <IconNova className="size-5" />
           Nova!

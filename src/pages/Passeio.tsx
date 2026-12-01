@@ -8,8 +8,10 @@ import { EncounterSheet, type ResultadoEncontro } from "../components/jogo/Encou
 import { LevelIntro } from "../components/jogo/LevelIntro";
 import { ResumoPasseio } from "../components/jogo/ResumoPasseio";
 import { Button } from "../components/ui/Button";
-import { IconAlbum, IconBinoculo, IconEncerrar, IconPasseio } from "../components/ui/icons";
+import { Arte } from "../components/ui/Arte";
+import { IconBinoculo, IconEncerrar, IconEstrela } from "../components/ui/icons";
 import { Toast } from "../components/ui/Toast";
+import { ESTRELAS_NIVEL } from "../data/rotulos";
 import { avesDoSite, getSite, pontoPorCodigo, SITE_PADRAO } from "../data/sites";
 import type { Ave, Dificuldade, Partida, PontoObservacao, Site } from "../data/types";
 import { getConquista } from "../game/conquistas";
@@ -623,7 +625,7 @@ function MapaPasseio({
   }
 
   return (
-    <div ref={areaRef} className="relative mb-2 flex-1 overflow-hidden rounded-cartao bg-mata-950 shadow-cartao">
+    <div ref={areaRef} className="relative mb-2 flex-1 overflow-hidden rounded-cartao border-3 border-tinta bg-mata-950 shadow-[0_5px_0_var(--color-tinta)]">
       <canvas
         ref={canvasRef}
         role="img"
@@ -700,9 +702,12 @@ function MapaPasseio({
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className="madeira absolute inset-x-3 bottom-3 z-20 mx-auto flex max-w-md flex-col gap-2 rounded-cartao p-3"
+            className="madeira absolute inset-x-3 bottom-3 z-20 mx-auto flex max-w-md flex-col gap-2 rounded-cartao p-3 pt-2"
           >
-            <p className="titulo-jogo text-center text-subtitulo [-webkit-text-stroke-width:4px]">Uma ave apareceu!</p>
+            <div className="flex items-center justify-center gap-2">
+              <Arte nome="binoculo" className="anim-flutuar -my-3 size-16 shrink-0" />
+              <p className="titulo-jogo text-subtitulo [-webkit-text-stroke-width:4px]">Uma ave apareceu!</p>
+            </div>
             <div className="flex gap-2">
               <Button ref={binoculoRef} onClick={usarBinoculo} className="flex-1">
                 <IconBinoculo className="size-7" /> Binóculo
@@ -720,20 +725,25 @@ function MapaPasseio({
               type="button"
               onClick={onTrocarNivel}
               aria-label={`Nível ${CONFIG_DIFICULDADE[dificuldade].rotulo}. Trocar nível`}
-              className="inline-flex min-h-toque items-center rounded-full bg-creme-50 px-4 font-titulo text-botao font-semibold text-mata-900 shadow-botao active:shadow-botao-pressionado"
+              className="botao-cartoon inline-flex min-h-toque items-center gap-1.5 rounded-full bg-creme-50 px-4 font-titulo text-botao font-semibold text-mata-900"
             >
+              <span aria-hidden className="flex text-canario [filter:drop-shadow(0_1.5px_0_var(--color-tinta))]">
+                {[1, 2, 3].map((n) => (
+                  <IconEstrela key={n} cheia={n <= ESTRELAS_NIVEL[dificuldade]} className="size-5" />
+                ))}
+              </span>
               {CONFIG_DIFICULDADE[dificuldade].rotulo}
             </button>
             <span
               aria-label={`Álbum: ${descobertas} de ${avesSite.length} aves`}
-              className="inline-flex min-h-toque items-center gap-2 rounded-full bg-mata-900/85 px-4 font-titulo text-botao font-semibold text-creme-50"
+              className="selo inline-flex min-h-toque items-center gap-1 rounded-full bg-mata-900 py-1 pr-4 pl-1 font-titulo text-botao font-semibold text-creme-50"
             >
-              <IconAlbum className="size-6" /> {descobertas}/{avesSite.length}
+              <Arte nome="album" className="size-11" /> {descobertas}/{avesSite.length}
             </span>
             <button
               type="button"
               onClick={onEncerrar}
-              className="ml-auto inline-flex min-h-toque items-center gap-2 rounded-full bg-creme-50 px-4 font-titulo text-botao font-semibold text-mata-900 shadow-botao active:shadow-botao-pressionado"
+              className="botao-cartoon ml-auto inline-flex min-h-toque items-center gap-2 rounded-full bg-terracota px-4 font-titulo text-botao font-semibold text-creme-50 [text-shadow:0_2px_0_rgb(31_42_34/0.45)]"
             >
               <IconEncerrar className="size-6" /> Encerrar
             </button>
@@ -832,7 +842,7 @@ export function Passeio() {
         />
       ) : etapa === "nivel" ? (
         <LevelIntro
-          icone={<IconPasseio className="size-20" />}
+          icone={<Arte nome="mascote" className="anim-flutuar h-36" />}
           pergunta="Vamos passear!"
           texto="Ande pelas trilhas e visite os pontos de observação. Toque no mapa para ir até lá."
           dificuldade={progresso.dificuldade}

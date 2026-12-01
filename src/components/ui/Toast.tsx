@@ -33,7 +33,7 @@ export function Toast({ mensagem, tipo, className = "" }: ToastProps) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className={`inline-flex items-center gap-2 rounded-full px-5 py-2 font-titulo text-botao font-semibold shadow-cartao ${estilos[tipo]} ${className}`}
+      className={`selo inline-flex items-center gap-2 rounded-full px-5 py-2 font-titulo text-botao font-semibold ${estilos[tipo]} ${className}`}
     >
       <Icone className="size-7 shrink-0" />
       <span>{mensagem}</span>

@@ -10,7 +10,8 @@ import { pontosDoPasseio, TENTATIVAS_PASSEIO } from "../../quiz/pontuacao";
 import { useSessao } from "../../store/sessao";
 import { AnswerButton, type EstadoOpcao } from "../ui/AnswerButton";
 import { Button } from "../ui/Button";
-import { IconAvancar, IconEstrela, IconNova } from "../ui/icons";
+import { Arte } from "../ui/Arte";
+import { IconAvancar, IconEstrela, IconNova, IconSilhueta } from "../ui/icons";
 import { Toast } from "../ui/Toast";
 import { AudioButton } from "./AudioButton";
 import { Confetti } from "./Confetti";
@@ -144,7 +145,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
         initial={{ opacity: 0, y: 60, scale: 0.85, rotate: -2 }}
         animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 260, damping: 22 }}
-        className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-cartao border-4 border-mata-950 bg-creme-100 p-3 shadow-cartao landscape:flex-row landscape:gap-5"
+        className="fundo-campo relative flex min-h-0 flex-1 flex-col gap-3 overflow-hidden rounded-cartao border-3 border-tinta p-3 shadow-[0_6px_0_var(--color-tinta)] landscape:flex-row landscape:gap-5"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <h2 className="titulo-jogo text-subtitulo [-webkit-text-stroke-width:4px]">
@@ -181,7 +182,12 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
           {fase === "pergunta" && (
             <div className="flex flex-wrap items-center gap-3">
               <AudioButton src={ave.midia.canto} rotulo="Dica: ouvir o canto" />
-              <p className="text-corpo font-semibold text-tinta-suave" aria-live="polite">
+              <p className="selo inline-flex items-center gap-2 rounded-full bg-creme-50 px-3 py-1 font-titulo text-corpo font-semibold text-mata-900" aria-live="polite">
+                <span aria-hidden className="flex gap-0.5">
+                  {Array.from({ length: TENTATIVAS_PASSEIO }, (_, i) => (
+                    <IconSilhueta key={i} className={`size-5 ${i < tentativas ? "text-sabia" : "text-tinta/20"}`} />
+                  ))}
+                </span>
                 {tentativas === 1 ? "Última chance!" : `Você tem ${tentativas} chances`}
               </p>
             </div>
@@ -198,24 +204,24 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
                 transition={{ duration: 0.3, ease: EASE }}
                 className="flex min-h-0 flex-col gap-3"
               >
-                <article className="rounded-cartao bg-creme-50 p-4 shadow-cartao">
+                <article className="painel rounded-cartao p-4">
                   <p className="text-corpo font-semibold text-tinta-suave">
                     {fase === "acerto" ? `Registrada no Álbum! +${pontos} pontos` : "Era esta ave:"}
                   </p>
-                  <h3 className="text-titulo text-mata-900">{ave.nomePopular}</h3>
+                  <h3 className="font-titulo text-titulo font-bold text-mata-900">{ave.nomePopular}</h3>
                   <p className="text-corpo text-tinta-suave italic">{ave.nomeCientifico}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span
                       aria-label={`Ave ${ROTULO_RARIDADE[ave.raridade].toLowerCase()}`}
-                      className="inline-flex items-center gap-1 rounded-full bg-creme-100 px-3 py-1 font-titulo text-corpo font-semibold text-mata-900"
+                      className="selo inline-flex items-center gap-1 rounded-full bg-creme-100 px-3 py-1 font-titulo text-corpo font-semibold text-mata-900"
                     >
                       {Array.from({ length: ESTRELAS_RARIDADE[ave.raridade] }, (_, i) => (
-                        <IconEstrela key={i} className="size-5 text-canario" />
+                        <IconEstrela key={i} className="size-5 text-canario [filter:drop-shadow(0_1.5px_0_var(--color-tinta))]" />
                       ))}
                       {ROTULO_RARIDADE[ave.raridade]}
                     </span>
                     {fase === "acerto" && nova && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-canario px-3 py-1 font-titulo text-corpo font-semibold text-mata-950">
+                      <span className="selo inline-flex items-center gap-1 rounded-full bg-canario px-3 py-1 font-titulo text-corpo font-semibold text-mata-950">
                         <IconNova className="size-5" /> Nova!
                       </span>
                     )}
@@ -226,9 +232,10 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.35, delay: 0.2, ease: EASE }}
-                  className="min-h-0 overflow-y-auto rounded-cartao border-4 border-canario bg-creme-50 p-4 shadow-cartao [touch-action:pan-y]"
+                  className="painel relative min-h-0 overflow-y-auto rounded-cartao bg-[#fff8d6] p-4 pl-20 [touch-action:pan-y]"
                 >
-                  <h3 className="font-titulo text-botao font-semibold text-mata-900">Você sabia?</h3>
+                  <Arte nome="ideia" className="absolute top-3 left-3 size-14" />
+                  <h3 className="font-titulo text-botao font-bold text-terracota-escura">Você sabia?</h3>
                   <p className="mt-1 text-corpo text-tinta">{ave.curiosidade}</p>
                   {fase === "voou" && (
                     <p className="mt-2 text-corpo text-tinta-suave">Ela pode aparecer de novo. Continue procurando!</p>
@@ -258,7 +265,7 @@ export function EncounterSheet({ ave, dificuldade, sequencia, onFim }: Encounter
                   ))}
                 </div>
                 {fase === "pergunta" && (
-                  <Button variante="fantasma" onClick={terminar} className="w-full text-mata-900">
+                  <Button variante="secundario" onClick={terminar} className="w-full">
                     Deixar a ave ir
                   </Button>
                 )}

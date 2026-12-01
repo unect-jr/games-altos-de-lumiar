@@ -1,6 +1,6 @@
 import { ListenStage } from "../components/jogo/ListenStage";
 import { QuizLayout } from "../components/jogo/QuizLayout";
-import { IconCanto } from "../components/ui/icons";
+import { Arte } from "../components/ui/Arte";
 import { useQuizRodada } from "../quiz/useQuizRodada";
 
 export function Canto() {
@@ -13,7 +13,7 @@ export function Canto() {
       titulo="Canto"
       quiz={quiz}
       intro={{
-        icone: <IconCanto className="size-20" />,
+        icone: <Arte nome="canto" className="size-28" />,
         pergunta: "Quem está cantando?",
         texto: "Ouça o canto e escolha a ave. São 5 aves!",
       }}

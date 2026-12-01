@@ -8,10 +8,10 @@ type ButtonProps = HTMLMotionProps<"button"> & {
 };
 
 const estilos: Record<Variante, string> = {
-  primario: "bg-folha-600 text-creme-50 shadow-botao active:shadow-botao-pressionado",
-  secundario: "bg-creme-50 text-mata-900 shadow-botao active:shadow-botao-pressionado",
+  primario: "botao-cartoon bg-folha-500 text-creme-50 [text-shadow:0_2px_0_rgb(31_42_34/0.45)]",
+  secundario: "botao-cartoon bg-creme-50 text-mata-900",
   fantasma: "bg-transparent text-current underline-offset-4 hover:underline",
-  madeira: "madeira active:translate-y-0.5",
+  madeira: "madeira active:translate-y-1",
 };
 
 /** Botão grande e "gordinho", com alvo de toque ≥ 56 px. */

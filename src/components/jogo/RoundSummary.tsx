@@ -42,7 +42,7 @@ export function RoundSummary({
 
   return (
     <section aria-labelledby="titulo-resumo" className="flex min-h-0 flex-1 flex-col items-center gap-4">
-      <div className="flex gap-2 text-canario" role="img" aria-label={`${estrelas} de 3 estrelas`}>
+      <div className="flex gap-2 text-canario [filter:drop-shadow(0_3px_0_var(--color-tinta))]" role="img" aria-label={`${estrelas} de 3 estrelas`}>
         {[1, 2, 3].map((n) => (
           <motion.span
             key={n}
@@ -56,7 +56,7 @@ export function RoundSummary({
       </div>
 
       <div className="text-center">
-        <h2 id="titulo-resumo" className="text-titulo text-mata-900">
+        <h2 id="titulo-resumo" className="titulo-jogo text-titulo">
           {MENSAGENS[estrelas]}
         </h2>
         <p className="mt-1 text-corpo text-tinta-suave">
@@ -77,7 +77,7 @@ export function RoundSummary({
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.5 + i * 0.07, ease: EASE }}
-              className="flex items-center gap-3 rounded-botao bg-creme-50 p-2 pr-4 shadow-cartao"
+              className="painel flex items-center gap-3 rounded-botao p-2 pr-4"
             >
               <img
                 src={fotoDe(ave)}
@@ -87,7 +87,7 @@ export function RoundSummary({
                   // imagem quebrada: troca pelo desenho neutro (uma vez só)
                   if (!evento.currentTarget.src.endsWith(PLACEHOLDER_AVE)) evento.currentTarget.src = PLACEHOLDER_AVE;
                 }}
-                className="size-12 shrink-0 rounded-xl bg-creme-100 object-cover"
+                className="size-12 shrink-0 rounded-xl border-2 border-tinta bg-creme-100 object-cover"
               />
               <span className="flex-1 font-titulo text-botao font-semibold text-mata-900">{ave.nomePopular}</span>
               {r.acertou ? (

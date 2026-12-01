@@ -52,7 +52,7 @@ export function ListenStage({ ave, revelada, children, className = "" }: ListenS
 
   return (
     <div
-      className={`relative flex min-h-0 flex-col items-center justify-center gap-4 overflow-hidden rounded-cartao bg-linear-to-b from-neblina to-creme-100 p-4 shadow-cartao ${className}`}
+      className={`palco relative flex min-h-0 flex-col items-center justify-center gap-4 overflow-hidden rounded-cartao p-4 ${className}`}
     >
       <AnimatePresence mode="wait" initial={false}>
         {revelada ? (
@@ -100,7 +100,7 @@ export function ListenStage({ ave, revelada, children, className = "" }: ListenS
                 whileTap={{ scale: 0.94 }}
                 aria-label={`${rotulo}: canto de uma ave misteriosa`}
                 aria-busy={carregando}
-                className="relative flex size-36 flex-col items-center justify-center gap-2 rounded-full bg-saira text-creme-50 shadow-botao active:shadow-botao-pressionado disabled:opacity-50 sm:size-44"
+                className="botao-cartoon relative flex size-36 flex-col items-center justify-center gap-2 rounded-full bg-saira text-creme-50 disabled:opacity-50 sm:size-44"
               >
                 {falhou ? <IconRepetir className="size-14" /> : <IconCanto className="size-14 sm:size-16" />}
                 <span aria-hidden className="flex h-6 items-end gap-1">

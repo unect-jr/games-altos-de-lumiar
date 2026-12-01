@@ -27,7 +27,7 @@ export function CabecalhoFoto({ sobretitulo, titulo, voltarPara, children }: Cab
       <div className="pt-safe px-safe relative mx-auto flex min-h-72 w-full max-w-conteudo flex-col pb-10">
         <div className="flex items-center justify-between gap-3">
           {voltarPara ? (
-            <Button variante="secundario" onClick={() => navigate(voltarPara)} aria-label="Voltar" className="px-0">
+            <Button variante="secundario" onClick={() => navigate(voltarPara)} aria-label="Voltar" className="rounded-full px-0">
               <IconVoltar className="size-8" />
             </Button>
           ) : (

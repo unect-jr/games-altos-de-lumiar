@@ -33,13 +33,13 @@ export function LevelIntro({
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: EASE }}
-        className="flex size-28 items-center justify-center rounded-full bg-neblina text-mata-950 shadow-cartao"
+        className="flex size-32 items-center justify-center rounded-full border-3 border-tinta bg-folha-400/40 text-mata-950 shadow-[0_5px_0_var(--color-tinta)]"
       >
         {icone}
       </motion.div>
       <div>
-        <h2 className="text-titulo text-mata-900">{pergunta}</h2>
-        <p className="mt-2 text-corpo text-tinta-suave">{texto}</p>
+        <h2 className="titulo-jogo text-titulo">{pergunta}</h2>
+        <p className="painel mt-3 rounded-cartao px-4 py-2 text-corpo text-tinta">{texto}</p>
       </div>
       <DifficultyPicker valor={dificuldade} onChange={onMudarDificuldade} />
       <Button onClick={onComecar} className="w-full sm:w-auto sm:px-12">

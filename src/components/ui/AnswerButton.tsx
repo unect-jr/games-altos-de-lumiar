@@ -23,10 +23,10 @@ type AnswerButtonProps = {
 };
 
 const estilos: Record<EstadoOpcao, string> = {
-  livre: "bg-creme-50 text-mata-900 shadow-botao active:shadow-botao-pressionado",
-  descartada: "bg-creme-200 text-tinta-suave ring-4 ring-quase ring-inset",
-  certa: "bg-acerto text-creme-50 shadow-botao",
-  apagada: "bg-creme-100 text-tinta-suave opacity-60",
+  livre: "botao-cartoon bg-creme-50 text-mata-900",
+  descartada: "border-3 border-dashed border-quase bg-creme-200 text-tinta-suave",
+  certa: "botao-cartoon bg-acerto text-creme-50",
+  apagada: "border-3 border-tinta/25 bg-creme-100 text-tinta-suave opacity-60",
 };
 
 const animacoes: Record<EstadoOpcao, { x?: number[]; y?: number[]; scale?: number[] }> = {
@@ -59,7 +59,7 @@ export function AnswerButton({ rotulo, imagem, estado, indice, onEscolher, ref }
       >
         <span
           aria-hidden
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-mata-900/10 text-corpo"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-current/40 bg-mata-900/10 text-corpo"
         >
           {estado === "certa" ? (
             <IconCerto className="size-6" />
@@ -77,7 +77,7 @@ export function AnswerButton({ rotulo, imagem, estado, indice, onEscolher, ref }
             onError={(evento) => {
               if (!evento.currentTarget.src.endsWith(PLACEHOLDER_AVE)) evento.currentTarget.src = PLACEHOLDER_AVE;
             }}
-            className={`size-12 shrink-0 rounded-xl bg-neblina object-cover ${estado === "apagada" ? "grayscale" : ""}`}
+            className={`size-12 shrink-0 rounded-xl border-2 border-tinta bg-neblina object-cover ${estado === "apagada" ? "grayscale" : ""}`}
           />
         )}
         <span className="flex-1">{rotulo}</span>

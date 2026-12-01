@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+  <rect width="320" height="180" fill="#cfe1c4"/>
+  <path d="M0 100 Q60 70 120 90 Q190 60 250 86 Q290 74 320 84 V180 H0Z" fill="#4e9e33" stroke="#1f2a22" stroke-width="4"/>
+  <path d="M0 130 Q100 112 200 126 Q270 116 320 124 V180 H0Z" fill="#6faa4c" stroke="#1f2a22" stroke-width="4"/>
+  <g stroke="#1f2a22" stroke-width="4" stroke-linejoin="round">
+    <path d="M150 180 V70 q0 -6 6 -6 h8 q6 0 6 6 V180" fill="#8a5a3b"/>
+    <circle cx="124" cy="62" r="24" fill="#2c611c"/><circle cx="198" cy="62" r="24" fill="#2c611c"/>
+    <circle cx="160" cy="46" r="40" fill="#3a7d26"/>
+    <path d="M170 88 h44" fill="none"/>
+    <path d="M196 88 q-14 0 -14 -10 h30 q0 10 -16 10z" fill="#b88f58"/>
+    <rect x="40" y="96" width="8" height="40" fill="#8a5a3b"/><circle cx="44" cy="86" r="22" fill="#4e9e33"/>
+    <rect x="270" y="98" width="8" height="34" fill="#8a5a3b"/><circle cx="274" cy="88" r="20" fill="#3a7d26"/>
+  </g>
+  <g stroke="#1f2a22" stroke-width="2.5"><circle cx="192" cy="77" r="4" fill="#fdf8ec"/><circle cx="200" cy="77" r="4" fill="#a9bfd3"/></g>
+</svg>

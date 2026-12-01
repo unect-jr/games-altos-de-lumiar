@@ -74,6 +74,8 @@ export type Site = {
   jogavel: boolean;
   /** Foto do lodge em `public/lodge/` (`null` = fundo verde). */
   foto: string | null;
+  /** Ilustração cartoon do site em `public/arte/sites/` (fundo do cartão). */
+  arte: string;
   pontos: PontoObservacao[];
 };
 

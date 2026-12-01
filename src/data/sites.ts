@@ -6,13 +6,14 @@ import type { Ave, PontoObservacao, Site } from "./types";
 export const SITE_PADRAO = "refugio";
 
 export const sites: Site[] = [
-  { id: "ninho", nome: "Ninho das Aves", jogavel: false, foto: null, pontos: [] },
-  { id: "recanto", nome: "Recanto das Aves", jogavel: false, foto: null, pontos: [] },
+  { id: "ninho", nome: "Ninho das Aves", jogavel: false, foto: null, arte: "/arte/sites/ninho.svg", pontos: [] },
+  { id: "recanto", nome: "Recanto das Aves", jogavel: false, foto: null, arte: "/arte/sites/recanto.svg", pontos: [] },
   {
     id: "refugio",
     nome: "Refúgio das Aves",
     jogavel: true,
     foto: "/lodge/lodge-1.webp",
+    arte: "/arte/sites/refugio.svg",
     pontos: [
       { id: "plataforma-mata", codigo: "1", tipo: "plataforma", nome: "Plataforma da Mata", habitats: ["mata"] },
       { id: "hide-mata", codigo: "2", tipo: "hide", nome: "Hide da Mata", habitats: ["mata"] },

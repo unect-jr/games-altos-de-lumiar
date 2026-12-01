@@ -14,7 +14,7 @@ export function SoundToggle({ className = "" }: SoundToggleProps) {
       whileTap={{ scale: 0.92 }}
       aria-pressed={somLigado}
       aria-label={somLigado ? "Som ligado. Toque para desligar" : "Som desligado. Toque para ligar"}
-      className={`inline-flex size-toque items-center justify-center rounded-full bg-creme-50 text-mata-900 shadow-botao active:shadow-botao-pressionado ${className}`}
+      className={`inline-flex size-toque items-center justify-center botao-cartoon rounded-full bg-creme-50 text-mata-900 ${className}`}
     >
       <IconSom ligado={somLigado} className="size-8" />
     </motion.button>

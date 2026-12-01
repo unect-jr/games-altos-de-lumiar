@@ -39,7 +39,7 @@ export function AudioButton({ src, rotulo = "Ouvir o canto", className = "" }: A
         whileTap={{ scale: 0.96 }}
         aria-label={falhou ? `Tentar de novo: ${rotulo}` : rotulo}
         aria-busy={carregando}
-        className="inline-flex min-h-toque items-center gap-3 rounded-botao bg-saira px-5 font-titulo text-botao font-semibold text-creme-50 shadow-botao active:shadow-botao-pressionado disabled:opacity-50"
+        className="botao-cartoon inline-flex min-h-toque items-center gap-3 rounded-botao bg-saira px-5 font-titulo text-botao font-semibold text-creme-50 disabled:opacity-50"
       >
         {falhou ? <IconRepetir className="size-7" /> : <IconCanto className="size-7" />}
         <span>{falhou ? "Tentar de novo" : rotulo}</span>

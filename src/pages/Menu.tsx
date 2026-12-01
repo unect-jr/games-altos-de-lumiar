@@ -2,7 +2,8 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { CabecalhoFoto } from "../components/ui/CabecalhoFoto";
 import { GameCard } from "../components/ui/GameCard";
 import { VolumesTrilha } from "../components/ui/VolumesTrilha";
-import { IconBinoculo, IconCrianca, IconEditar, IconLocal, IconTreino } from "../components/ui/icons";
+import { Arte } from "../components/ui/Arte";
+import { IconEditar, IconLocal, IconTreino } from "../components/ui/icons";
 import { atividades, passeio, treinos } from "../data/jogos";
 import { getSite, siteExiste } from "../data/sites";
 import { useSessao } from "../store/sessao";
@@ -18,10 +19,9 @@ export function Menu() {
   if (!perfil) return <Navigate to="/perfil" replace />;
 
   const site = getSite(siteId);
-  const IconePublico = perfil.publico === "crianca" ? IconCrianca : IconBinoculo;
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="fundo-campo flex min-h-dvh flex-col">
       <CabecalhoFoto
         sobretitulo={site.nome}
         titulo={perfil.apelido ? `Olá, ${perfil.apelido}!` : "Vamos explorar?"}
@@ -31,18 +31,18 @@ export function Menu() {
             type="button"
             onClick={() => navigate("/perfil")}
             aria-label={`Perfil: ${ROTULO_PUBLICO[perfil.publico]}. Trocar perfil`}
-            className="inline-flex min-h-toque items-center gap-2 rounded-full bg-creme-50/20 px-4 font-titulo text-corpo font-semibold backdrop-blur-sm active:bg-creme-50/30"
+            className="botao-cartoon inline-flex min-h-toque items-center gap-2 rounded-full bg-creme-50 py-1 pr-4 pl-1 font-titulo text-corpo font-semibold text-mata-900 [text-shadow:none]"
           >
-            <IconePublico className="size-6" />
+            <Arte nome={perfil.publico === "crianca" ? "crianca" : "adulto"} className="size-11 rounded-full bg-folha-400/40" />
             {ROTULO_PUBLICO[perfil.publico]}
             <IconEditar className="size-5 opacity-80" />
           </button>
           <button
             type="button"
             onClick={() => navigate("/sites")}
-            className="inline-flex min-h-toque items-center gap-2 rounded-full bg-creme-50/20 px-4 font-titulo text-corpo font-semibold backdrop-blur-sm active:bg-creme-50/30"
+            className="botao-cartoon inline-flex min-h-toque items-center gap-2 rounded-full bg-creme-50 py-1 pr-4 pl-1 font-titulo text-corpo font-semibold text-mata-900 [text-shadow:none]"
           >
-            <IconLocal className="size-6" />
+            <IconLocal className="ml-3 size-6 text-terracota" />
             Trocar site
           </button>
         </div>
@@ -62,9 +62,9 @@ export function Menu() {
         <section aria-labelledby="titulo-treinos" className="mt-2 flex flex-col gap-3">
           <h2
             id="titulo-treinos"
-            className="flex items-center gap-2 font-titulo text-botao font-semibold text-mata-900"
+            className="selo flex items-center gap-2 self-start rounded-full bg-mata-900 px-4 py-1 font-titulo text-botao font-semibold text-creme-50"
           >
-            <IconTreino className="size-6 text-mata-700" />
+            <IconTreino className="size-6 text-canario" />
             Treinos
           </h2>
           <ul className="grid grid-cols-2 gap-3">
@@ -82,7 +82,7 @@ export function Menu() {
       <footer className="pb-safe px-safe flex justify-center pt-6">
         <Link
           to="/creditos"
-          className="inline-flex min-h-toque items-center rounded-botao px-4 text-corpo text-tinta-suave underline underline-offset-4"
+          className="botao-cartoon inline-flex min-h-toque items-center rounded-full bg-creme-50 px-5 font-titulo text-corpo font-semibold text-mata-900"
         >
           Créditos
         </Link>

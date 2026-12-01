@@ -1,6 +1,6 @@
 import { QuizLayout } from "../components/jogo/QuizLayout";
 import { SilhouetteStage } from "../components/jogo/SilhouetteStage";
-import { IconSilhueta } from "../components/ui/icons";
+import { Arte } from "../components/ui/Arte";
 import { useQuizRodada } from "../quiz/useQuizRodada";
 
 export function Silhueta() {
@@ -12,7 +12,7 @@ export function Silhueta() {
       titulo="Silhueta"
       quiz={quiz}
       intro={{
-        icone: <IconSilhueta className="size-20" />,
+        icone: <Arte nome="silhueta" className="size-28" />,
         pergunta: "Que ave é essa?",
         texto: "Olhe a sombra e escolha o nome. São 5 aves!",
       }}
